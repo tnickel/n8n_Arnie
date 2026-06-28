@@ -66,10 +66,19 @@ public class TelegramBotService extends TelegramLongPollingBot {
 
     @Override
     public void onUpdateReceived(Update update) {
+        log.info("=== Incoming Telegram Update! Update ID: {} ===", update.getUpdateId());
+        if (update.hasMessage()) {
+            log.info("Received message details: Chat ID={}, From={}, Text={}", 
+                    update.getMessage().getChatId(), 
+                    update.getMessage().getFrom().getUserName(), 
+                    update.getMessage().getText());
+        }
         if (update.hasMessage() && update.getMessage().hasText()) {
             handleTextMessage(update);
         } else if (update.hasCallbackQuery()) {
             handleCallbackQuery(update);
+        } else {
+            log.info("Received update that has no text message or callback query: {}", update);
         }
     }
 
