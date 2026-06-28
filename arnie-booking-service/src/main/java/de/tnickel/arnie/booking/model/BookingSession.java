@@ -89,11 +89,25 @@ public class BookingSession {
         this.lastInteraction = lastInteraction;
     }
     
+    @Lob
+    @Column(name = "chat_history", length = 100000)
+    private String chatHistoryJson;
+
+    public String getChatHistoryJson() {
+        return chatHistoryJson;
+    }
+
+    public void setChatHistoryJson(String chatHistoryJson) {
+        this.chatHistoryJson = chatHistoryJson;
+        this.lastInteraction = LocalDateTime.now();
+    }
+    
     public void reset() {
         this.step = BookingStep.NONE;
         this.tempName = null;
         this.tempDate = null;
         this.tempTime = null;
+        this.chatHistoryJson = null;
         this.lastInteraction = LocalDateTime.now();
     }
 }
