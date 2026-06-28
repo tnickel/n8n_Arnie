@@ -5,6 +5,9 @@ echo   Arnie Booking Service - Local Starter
 echo ===================================================
 echo.
 
+:: Ensure we are in the script's directory
+cd /d "%~dp0"
+
 :: Check if Java is installed
 java -version >nul 2>&1
 if %errorlevel% neq 0 (
@@ -30,7 +33,10 @@ if not exist "arnie-booking-service\credentials.properties" (
     echo im README.md erstellst, damit Telegram und Google Kalender funktionieren.
     echo.
     choice /M "Trotzdem fortfahren"
-    if errorlevel 2 exit /b 1
+    if errorlevel 2 (
+        pause
+        exit /b 1
+    )
 )
 
 echo [INFO] Wechsle in das Projektverzeichnis und starte den Spring Boot Server...
