@@ -411,6 +411,7 @@ public class CalendarView extends VerticalLayout {
         dateRangeLabel.setText("Woche: " + startOfWeek.format(DateTimeFormatter.ofPattern("dd.MM.")) + " - " + endOfWeek.format(GERMAN_DATE_FORMAT));
 
         Div weekGrid = new Div();
+        weekGrid.addClassName("week-grid-container");
         weekGrid.setWidthFull();
         weekGrid.getElement().getStyle()
                 .set("display", "grid")
@@ -425,11 +426,10 @@ public class CalendarView extends VerticalLayout {
             String label = day.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.GERMAN) + " (" + day.format(DateTimeFormatter.ofPattern("dd.MM.")) + ")";
             Div dayHeader = new Div(new Span(label));
             dayHeader.addClassNames(
+                    "calendar-header-cell",
                     LumoUtility.FontWeight.BOLD,
                     LumoUtility.TextAlignment.CENTER,
-                    LumoUtility.Padding.SMALL,
-                    LumoUtility.Background.CONTRAST_5,
-                    LumoUtility.BorderRadius.MEDIUM
+                    LumoUtility.Padding.SMALL
             );
             weekGrid.add(dayHeader);
         }
