@@ -36,11 +36,14 @@ public class MainLayout extends AppLayout {
             "const style = document.createElement('style');" +
             "style.innerHTML = `" +
             "  body {" +
-            "    background-image: url('/images/tech_metal_bg.png') !important;" +
+            "    background: linear-gradient(rgba(240, 242, 245, 0.92), rgba(240, 242, 245, 0.92)), url('/images/tech_metal_bg.png') !important;" +
             "    background-size: cover !important;" +
             "    background-attachment: fixed !important;" +
             "    background-position: center !important;" +
             "    margin: 0;" +
+            "  }" +
+            "  [theme~='dark'] body {" +
+            "    background: linear-gradient(rgba(13, 17, 23, 0.88), rgba(13, 17, 23, 0.88)), url('/images/tech_metal_bg.png') !important;" +
             "  }" +
             "  vaadin-app-layout {" +
             "    background: transparent !important;" +
