@@ -183,7 +183,7 @@ public class OpenRouterService {
         if ("get_available_slots".equals(name)) {
             String dateStr = (String) arguments.get("date");
             LocalDate date = LocalDate.parse(dateStr);
-            List<LocalTime> freeSlots = googleCalendarService.getAvailableSlots(date);
+            List<LocalTime> freeSlots = googleCalendarService.getFreeSlots(date);
             
             List<String> formattedSlots = freeSlots.stream()
                     .map(t -> t.toString())
@@ -202,7 +202,7 @@ public class OpenRouterService {
             log.info("Booking appointment via Tool: {} on {} at {}", customerName, date, time);
 
             // Buchen über Google Calendar
-            String googleEventId = googleCalendarService.createEvent(date, time, "Termin: " + customerName, "Gebucht über Telegram Bot");
+            String googleEventId = googleCalendarService.bookEvent(customerName, date, time);
 
             // Speichern in lokaler H2-Datenbank
             Appointment appointment = new Appointment();
