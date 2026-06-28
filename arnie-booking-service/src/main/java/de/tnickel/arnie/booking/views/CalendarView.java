@@ -88,7 +88,7 @@ public class CalendarView extends VerticalLayout {
 
         setSizeFull();
         setPadding(true);
-        addClassName(LumoUtility.Background.BASE);
+        addClassName("app-view");
 
         // Header controls (View switching and Date Navigation)
         HorizontalLayout controlHeader = createControlHeader();
@@ -127,15 +127,19 @@ public class CalendarView extends VerticalLayout {
         switcherLayout.addClassName("button-group");
 
         dayViewBtn = new Button("Tag");
+        dayViewBtn.addClassName("metallic-button");
         dayViewBtn.addClickListener(e -> switchView(ActiveView.DAY));
         
         weekViewBtn = new Button("Woche");
+        weekViewBtn.addClassName("metallic-button");
         weekViewBtn.addClickListener(e -> switchView(ActiveView.WEEK));
         
         monthViewBtn = new Button("Monat");
+        monthViewBtn.addClassName("metallic-button");
         monthViewBtn.addClickListener(e -> switchView(ActiveView.MONTH));
         
         listViewBtn = new Button("Termin-Liste");
+        listViewBtn.addClassName("metallic-button");
         listViewBtn.addClickListener(e -> switchView(ActiveView.LIST));
 
         switcherLayout.add(dayViewBtn, weekViewBtn, monthViewBtn, listViewBtn);
@@ -146,15 +150,18 @@ public class CalendarView extends VerticalLayout {
         navigationLayout.setAlignItems(Alignment.CENTER);
 
         Button prevBtn = new Button(new Icon(VaadinIcon.ANGLE_LEFT));
+        prevBtn.addClassName("metallic-button");
         prevBtn.addClickListener(e -> navigateDate(-1));
 
         Button todayBtn = new Button("Heute");
+        todayBtn.addClassName("metallic-button");
         todayBtn.addClickListener(e -> {
             currentTargetDate = LocalDate.now();
             updateView();
         });
 
         Button nextBtn = new Button(new Icon(VaadinIcon.ANGLE_RIGHT));
+        nextBtn.addClassName("metallic-button");
         nextBtn.addClickListener(e -> navigateDate(1));
 
         dateNavigatorPicker = new DatePicker();
@@ -171,9 +178,9 @@ public class CalendarView extends VerticalLayout {
         // Part 3: Label for current selection
         dateRangeLabel = new Span();
         dateRangeLabel.addClassNames(
+                "metal-text",
                 LumoUtility.FontSize.XLARGE,
-                LumoUtility.FontWeight.BOLD,
-                LumoUtility.TextColor.PRIMARY
+                LumoUtility.FontWeight.BOLD
         );
 
         header.add(switcherLayout, navigationLayout, dateRangeLabel);

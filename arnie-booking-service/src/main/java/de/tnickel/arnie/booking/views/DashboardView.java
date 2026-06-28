@@ -41,7 +41,7 @@ public class DashboardView extends VerticalLayout {
 
         setSizeFull();
         setPadding(true);
-        addClassName(LumoUtility.Background.BASE);
+        addClassName("app-view");
 
         // Header Section
         H2 header = new H2("Willkommen zurück im Arnie Admin Portal");
@@ -51,6 +51,7 @@ public class DashboardView extends VerticalLayout {
                 LumoUtility.FontSize.XXLARGE,
                 LumoUtility.FontWeight.BOLD
         );
+        header.addClassName("metal-text");
         add(header);
 
         // Stats Cards Grid
@@ -160,6 +161,7 @@ public class DashboardView extends VerticalLayout {
 
     private Div createStatCard(String title, String value, VaadinIcon icon, String themeColorClass) {
         Div card = new Div();
+        card.addClassName("metallic-card");
         card.addClassNames(
                 LumoUtility.Background.BASE,
                 LumoUtility.Border.ALL,
@@ -205,6 +207,7 @@ public class DashboardView extends VerticalLayout {
 
     private Div createStatusCard(String title, String statusText, boolean isSuccess) {
         Div card = new Div();
+        card.addClassName("metallic-card");
         card.addClassNames(
                 LumoUtility.Background.BASE,
                 LumoUtility.Border.ALL,
@@ -255,10 +258,10 @@ public class DashboardView extends VerticalLayout {
         layout.setSpacing(true);
         layout.addClassNames(
                 LumoUtility.Padding.MEDIUM,
-                LumoUtility.Background.CONTRAST_5,
                 LumoUtility.BorderRadius.LARGE,
                 LumoUtility.Flex.GROW
         );
+        layout.addClassName("metal-chip");
         layout.setMinWidth("250px");
 
         Span led = new Span();
