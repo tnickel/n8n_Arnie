@@ -36,6 +36,7 @@ public class TelegramBotService extends TelegramLongPollingBot {
     private final AppointmentRepository appointmentRepository;
     private final BookingSessionRepository bookingSessionRepository;
     private final GoogleCalendarService googleCalendarService;
+    private final OpenRouterService openRouterService;
 
     private static final DateTimeFormatter GERMAN_DATE_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
@@ -44,13 +45,15 @@ public class TelegramBotService extends TelegramLongPollingBot {
             @Value("${telegram.bot.username}") String botUsername,
             AppointmentRepository appointmentRepository,
             BookingSessionRepository bookingSessionRepository,
-            GoogleCalendarService googleCalendarService) {
+            GoogleCalendarService googleCalendarService,
+            OpenRouterService openRouterService) {
         super(botToken);
         this.botToken = botToken;
         this.botUsername = botUsername;
         this.appointmentRepository = appointmentRepository;
         this.bookingSessionRepository = bookingSessionRepository;
         this.googleCalendarService = googleCalendarService;
+        this.openRouterService = openRouterService;
         log.info("TelegramBotService initialized. Username: {}", botUsername);
     }
 
@@ -96,57 +99,29 @@ public class TelegramBotService extends TelegramLongPollingBot {
             session.reset();
             bookingSessionRepository.save(session);
             sendText(chatId, "Willkommen beim **Arnie Terminbuchungs-Bot**! 👋🤖\n\n" +
+                    "Schreibe mir einfach, wann du einen Termin buchen möchtest (z.B. *'Ich möchte am nächsten Montag einen Termin vereinbaren'*).\n\n" +
                     "Hier sind die verfügbaren Befehle:\n" +
-                    "📅 `/book` - Einen neuen Termin buchen\n" +
                     "📋 `/list` - Deine gebuchten Termine anzeigen\n" +
-                    "❌ `/cancel` - Aktuelle Buchung abbrechen");
+                    "❌ `/cancel` - Aktuelle Buchung / Gesprächsverlauf zurücksetzen");
             return;
         }
 
         if (messageText.equalsIgnoreCase("/cancel")) {
             session.reset();
             bookingSessionRepository.save(session);
-            sendText(chatId, "Buchungsvorgang abgebrochen. Gib `/book` ein, um von vorn zu beginnen.");
+            sendText(chatId, "Buchungsverlauf zurückgesetzt. Wie kann ich dir helfen?");
             return;
         }
 
         if (messageText.equalsIgnoreCase("/list")) {
-            session.reset();
-            bookingSessionRepository.save(session);
             listAppointments(chatId);
             return;
         }
 
-        if (messageText.equalsIgnoreCase("/book")) {
-            session.reset();
-            session.setStep(BookingStep.AWAITING_NAME);
-            bookingSessionRepository.save(session);
-            sendText(chatId, "Gerne! Wie ist dein Name für den Termin?");
-            return;
-        }
-
-        // Process step-by-step chat flow
-        switch (session.getStep()) {
-            case AWAITING_NAME:
-                session.setTempName(messageText);
-                session.setStep(BookingStep.AWAITING_DATE);
-                bookingSessionRepository.save(session);
-                askForDate(chatId);
-                break;
-
-            case AWAITING_DATE:
-                sendText(chatId, "Bitte wähle ein Datum über die Schaltflächen unten aus.");
-                askForDate(chatId);
-                break;
-
-            case AWAITING_TIME:
-                sendText(chatId, "Bitte wähle eine Uhrzeit über die Schaltflächen unten aus.");
-                break;
-
-            default:
-                sendText(chatId, "Unbekannter Befehl. Gib `/book` ein, um einen Termin zu buchen.");
-                break;
-        }
+        // Process message via OpenRouter
+        String response = openRouterService.processMessage(session, messageText);
+        bookingSessionRepository.save(session);
+        sendText(chatId, response);
     }
 
     private void handleCallbackQuery(Update update) {
