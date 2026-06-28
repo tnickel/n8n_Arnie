@@ -223,6 +223,17 @@ public class GoogleCalendarService {
         return null;
     }
 
+    public boolean testConnection() {
+        if (isMockMode || calendarService == null) return false;
+        try {
+            calendarService.calendars().get(calendarId).execute();
+            return true;
+        } catch (Exception e) {
+            log.warn("Google Calendar connection test failed: {}", e.getMessage());
+            return false;
+        }
+    }
+
     public boolean isMockMode() {
         return isMockMode;
     }

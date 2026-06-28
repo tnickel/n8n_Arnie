@@ -381,4 +381,14 @@ public class TelegramBotService extends TelegramLongPollingBot {
             log.error("Failed to edit message in chatId {}: {}", chatId, e.getMessage());
         }
     }
+
+    public boolean testConnection() {
+        try {
+            var me = getMe();
+            return me != null && me.getUserName() != null;
+        } catch (Exception e) {
+            log.warn("Telegram Bot connection test failed: {}", e.getMessage());
+            return false;
+        }
+    }
 }

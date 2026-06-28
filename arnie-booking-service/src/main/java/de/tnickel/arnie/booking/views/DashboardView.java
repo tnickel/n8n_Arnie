@@ -16,10 +16,12 @@ import com.vaadin.flow.theme.lumo.LumoUtility;
 import de.tnickel.arnie.booking.model.Appointment;
 import de.tnickel.arnie.booking.repository.AppointmentRepository;
 import de.tnickel.arnie.booking.service.GoogleCalendarService;
+import de.tnickel.arnie.booking.service.TelegramBotService;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Optional;
 
 @PageTitle("Dashboard | Arnie Booking Admin")
 @Route(value = "", layout = MainLayout.class)
@@ -28,10 +30,14 @@ public class DashboardView extends VerticalLayout {
 
     private final AppointmentRepository appointmentRepository;
     private final GoogleCalendarService googleCalendarService;
+    private final TelegramBotService telegramBotService;
 
-    public DashboardView(AppointmentRepository appointmentRepository, GoogleCalendarService googleCalendarService) {
+    public DashboardView(AppointmentRepository appointmentRepository, 
+                         GoogleCalendarService googleCalendarService,
+                         Optional<TelegramBotService> telegramBotServiceOpt) {
         this.appointmentRepository = appointmentRepository;
         this.googleCalendarService = googleCalendarService;
+        this.telegramBotService = telegramBotServiceOpt.orElse(null);
 
         setSizeFull();
         setPadding(true);
@@ -70,6 +76,48 @@ public class DashboardView extends VerticalLayout {
         );
 
         add(cardLayout);
+
+        // Connection status indicators (Statuslampen)
+        HorizontalLayout connectionLayout = new HorizontalLayout();
+        connectionLayout.setWidthFull();
+        connectionLayout.setSpacing(true);
+        connectionLayout.addClassNames(
+                LumoUtility.Margin.Bottom.LARGE,
+                LumoUtility.FlexWrap.WRAP
+        );
+
+        // Test Telegram Connection
+        boolean isTelegramConnected = false;
+        String telegramStatus = "Deaktiviert (Kein Token)";
+        if (telegramBotService != null) {
+            isTelegramConnected = telegramBotService.testConnection();
+            telegramStatus = isTelegramConnected ? "Verbunden" : "Verbindungsfehler";
+        }
+
+        // Test Google Connection
+        boolean isGoogleConnected = false;
+        String googleStatus = "Deaktiviert";
+        String googleState = "DISCONNECTED";
+        if (googleCalendarService.isMockMode()) {
+            googleState = "MOCK";
+            googleStatus = "Simuliert (Mock Mode)";
+        } else {
+            isGoogleConnected = googleCalendarService.testConnection();
+            if (isGoogleConnected) {
+                googleState = "CONNECTED";
+                googleStatus = "Verbunden (Live API)";
+            } else {
+                googleState = "DISCONNECTED";
+                googleStatus = "Verbindungsfehler";
+            }
+        }
+
+        connectionLayout.add(
+                createConnectionIndicator("Telegram Bot", telegramBotService == null ? "DISABLED" : (isTelegramConnected ? "CONNECTED" : "DISCONNECTED"), telegramStatus),
+                createConnectionIndicator("Google Kalender", googleState, googleStatus)
+        );
+
+        add(connectionLayout);
 
         // Today's Appointments Section
         H3 sectionTitle = new H3("Heute anstehende Termine");
@@ -199,5 +247,53 @@ public class DashboardView extends VerticalLayout {
         card.add(layout);
 
         return card;
+    }
+
+    private HorizontalLayout createConnectionIndicator(String labelText, String state, String statusDetail) {
+        HorizontalLayout layout = new HorizontalLayout();
+        layout.setAlignItems(Alignment.CENTER);
+        layout.setSpacing(true);
+        layout.addClassNames(
+                LumoUtility.Padding.MEDIUM,
+                LumoUtility.Background.CONTRAST_5,
+                LumoUtility.BorderRadius.LARGE,
+                LumoUtility.Flex.GROW
+        );
+        layout.setMinWidth("250px");
+
+        Span led = new Span();
+        led.setWidth("12px");
+        led.setHeight("12px");
+        
+        String ledColor;
+        switch (state) {
+            case "CONNECTED":
+                ledColor = "var(--lumo-success-color)";
+                break;
+            case "MOCK":
+                ledColor = "var(--lumo-warning-color)";
+                break;
+            case "DISABLED":
+                ledColor = "var(--lumo-contrast-30pct)";
+                break;
+            default: // DISCONNECTED
+                ledColor = "var(--lumo-error-color)";
+                break;
+        }
+        
+        led.getElement().getStyle()
+                .set("border-radius", "50%")
+                .set("background-color", ledColor)
+                .set("box-shadow", "0 0 10px " + ledColor)
+                .set("display", "inline-block");
+
+        Span label = new Span(labelText + ": ");
+        label.addClassNames(LumoUtility.FontWeight.BOLD, LumoUtility.FontSize.SMALL);
+
+        Span status = new Span(statusDetail);
+        status.addClassNames(LumoUtility.FontSize.SMALL, LumoUtility.TextColor.SECONDARY);
+
+        layout.add(led, label, status);
+        return layout;
     }
 }
