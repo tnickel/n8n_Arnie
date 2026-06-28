@@ -431,9 +431,9 @@ public class CalendarView extends VerticalLayout {
         for (LocalTime slot : WORK_SLOTS) {
             Div timeCell = new Div(new Span(slot.toString() + " - " + slot.plusHours(1).toString()));
             timeCell.addClassNames(
+                    "time-sidebar-cell",
                     LumoUtility.FontSize.SMALL,
-                    LumoUtility.TextColor.SECONDARY,
-                    LumoUtility.FontWeight.MEDIUM,
+                    LumoUtility.FontWeight.BOLD,
                     LumoUtility.TextAlignment.CENTER,
                     LumoUtility.Padding.Vertical.MEDIUM
             );
@@ -448,9 +448,6 @@ public class CalendarView extends VerticalLayout {
                 Div cell = new Div();
                 cell.addClassNames(
                         LumoUtility.Padding.SMALL,
-                        LumoUtility.BorderRadius.MEDIUM,
-                        LumoUtility.Border.ALL,
-                        LumoUtility.BorderColor.CONTRAST_10,
                         LumoUtility.TextAlignment.CENTER
                 );
                 cell.getElement().getStyle().set("min-height", "60px");
@@ -476,13 +473,12 @@ public class CalendarView extends VerticalLayout {
                     cellLayout.setAlignItems(Alignment.CENTER);
 
                     cell.add(cellLayout);
-                    cell.getElement().getStyle().set("background-color", "var(--lumo-primary-color-10pct)");
-                    cell.addClassName(LumoUtility.BorderColor.PRIMARY);
+                    cell.addClassNames("calendar-cell-booked");
                 } else {
                     Span freeSpan = new Span("Frei");
-                    freeSpan.addClassNames(LumoUtility.TextColor.SECONDARY, LumoUtility.FontSize.SMALL);
+                    freeSpan.addClassNames(LumoUtility.FontWeight.BOLD, LumoUtility.FontSize.SMALL);
                     cell.add(freeSpan);
-                    cell.getElement().getStyle().set("background-color", "var(--lumo-contrast-5pct)");
+                    cell.addClassNames("calendar-cell-free");
                 }
                 weekGrid.add(cell);
             }

@@ -34,44 +34,88 @@ public class MainLayout extends AppLayout {
             "const style = document.createElement('style');" +
             "style.innerHTML = `" +
             "  .metallic-card {" +
-            "    background: linear-gradient(135deg, #f5f7fa 0%, #e4e7eb 50%, #d2d6dc 100%) !important;" +
-            "    border: 1px solid #b7bdc6 !important;" +
-            "    box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 4px 10px rgba(0,0,0,0.08) !important;" +
-            "    text-shadow: 0 1px 0 rgba(255,255,255,0.5);" +
+            "    background: linear-gradient(135deg, #f5f7fa 0%, #c9ccd1 35%, #e3e6ea 60%, #babbc0 100%) !important;" +
+            "    border: 1px solid #a3aab3 !important;" +
+            "    box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(0,0,0,0.1), 0 6px 12px rgba(0,0,0,0.06) !important;" +
+            "    text-shadow: 0 1px 0 rgba(255,255,255,0.8);" +
+            "    border-radius: 12px !important;" +
             "    position: relative;" +
             "    overflow: hidden;" +
+            "    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);" +
             "  }" +
             "  .metallic-card::after {" +
             "    content: '';" +
             "    position: absolute;" +
-            "    top: 0; left: -150px; width: 40%; height: 100%;" +
-            "    background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%);" +
+            "    top: 0; left: -150px; width: 45%; height: 100%;" +
+            "    background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);" +
             "    transform: skewX(-25deg);" +
             "    transition: 0.75s;" +
             "  }" +
             "  .metallic-card:hover::after {" +
             "    left: 130%;" +
             "  }" +
+            "  .metallic-card:hover {" +
+            "    transform: translateY(-2px);" +
+            "    box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(0,0,0,0.1), 0 12px 24px rgba(0,0,0,0.12) !important;" +
+            "  }" +
             "  [theme~='dark'] .metallic-card {" +
-            "    background: linear-gradient(135deg, #373e47 0%, #22272e 50%, #1c2128 100%) !important;" +
-            "    border: 1px solid #444c56 !important;" +
-            "    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 4px 12px rgba(0,0,0,0.4) !important;" +
-            "    text-shadow: 0 -1px 0 rgba(0,0,0,0.6);" +
+            "    background: linear-gradient(135deg, #373e47 0%, #1e2227 35%, #2c323a 60%, #191c21 100%) !important;" +
+            "    border: 1px solid #4a535e !important;" +
+            "    box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), inset 0 -1px 0 rgba(0,0,0,0.4), 0 8px 20px rgba(0,0,0,0.45) !important;" +
+            "    text-shadow: 0 -1px 0 rgba(0,0,0,0.7);" +
             "  }" +
             "  [theme~='dark'] .metallic-card::after {" +
-            "    background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0) 100%);" +
+            "    background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0) 100%);" +
             "  }" +
-            "  .metallic-button {" +
-            "    background: linear-gradient(to bottom, #ffffff 0%, #e1e4e8 100%) !important;" +
-            "    border: 1px solid #b3b9c1 !important;" +
-            "    color: #24292e !important;" +
-            "    box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important;" +
+            "  .time-sidebar-cell {" +
+            "    background: linear-gradient(135deg, #2b3038 0%, #1b1e22 100%) !important;" +
+            "    border: 1px solid #141619 !important;" +
+            "    color: #eaecef !important;" +
+            "    font-weight: bold !important;" +
+            "    border-radius: 6px !important;" +
+            "    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 2px 4px rgba(0,0,0,0.15) !important;" +
+            "    text-shadow: 0 -1px 0 rgba(0,0,0,0.5);" +
             "  }" +
-            "  [theme~='dark'] .metallic-button {" +
-            "    background: linear-gradient(to bottom, #373e47 0%, #22272e 100%) !important;" +
-            "    border: 1px solid #444c56 !important;" +
-            "    color: #adbac7 !important;" +
-            "    box-shadow: 0 1px 3px rgba(0,0,0,0.4) !important;" +
+            "  .calendar-cell-free {" +
+            "    background-color: rgba(46, 204, 113, 0.04) !important;" +
+            "    border: 1px dashed #b3e6c4 !important;" +
+            "    color: #27ae60 !important;" +
+            "    border-radius: 8px !important;" +
+            "    transition: all 0.2s ease;" +
+            "  }" +
+            "  .calendar-cell-free:hover {" +
+            "    background-color: rgba(46, 204, 113, 0.08) !important;" +
+            "    border-color: #2ecc71 !important;" +
+            "  }" +
+            "  [theme~='dark'] .calendar-cell-free {" +
+            "    background-color: rgba(46, 204, 113, 0.03) !important;" +
+            "    border: 1px dashed #2d5a3d !important;" +
+            "    color: #2ecc71 !important;" +
+            "  }" +
+            "  [theme~='dark'] .calendar-cell-free:hover {" +
+            "    background-color: rgba(46, 204, 113, 0.06) !important;" +
+            "    border-color: #2ecc71 !important;" +
+            "  }" +
+            "  .calendar-cell-booked {" +
+            "    background: linear-gradient(135deg, #e8f0fe 0%, #d2e3fc 100%) !important;" +
+            "    border: 1px solid #8ab4f8 !important;" +
+            "    color: #174ea6 !important;" +
+            "    border-radius: 8px !important;" +
+            "    box-shadow: 0 4px 6px rgba(23,78,166,0.08), inset 0 1px 0 rgba(255,255,255,0.9) !important;" +
+            "    transition: all 0.2s ease;" +
+            "  }" +
+            "  .calendar-cell-booked:hover {" +
+            "    transform: translateY(-1px);" +
+            "    box-shadow: 0 6px 12px rgba(23,78,166,0.15), inset 0 1px 0 rgba(255,255,255,0.9) !important;" +
+            "  }" +
+            "  [theme~='dark'] .calendar-cell-booked {" +
+            "    background: linear-gradient(135deg, #1b3a57 0%, #102a43 100%) !important;" +
+            "    border: 1px solid #243b53 !important;" +
+            "    color: #d9e2ec !important;" +
+            "    box-shadow: 0 4px 6px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.08) !important;" +
+            "  }" +
+            "  [theme~='dark'] .calendar-cell-booked:hover {" +
+            "    border-color: #486581 !important;" +
             "  }" +
             "`;" +
             "document.head.appendChild(style);"
