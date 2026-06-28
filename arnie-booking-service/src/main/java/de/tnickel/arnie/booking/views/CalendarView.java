@@ -6,6 +6,8 @@ import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.dependency.Uses;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -13,6 +15,7 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.progressbar.ProgressBar;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.data.value.ValueChangeMode;
@@ -23,10 +26,14 @@ import de.tnickel.arnie.booking.model.Appointment;
 import de.tnickel.arnie.booking.repository.AppointmentRepository;
 import de.tnickel.arnie.booking.service.GoogleCalendarService;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Comparator;
-import java.util.List;
+import java.time.format.TextStyle;
+import java.time.temporal.TemporalAdjusters;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @PageTitle("Terminkalender | Arnie Booking Admin")
 @Route(value = "calendar", layout = MainLayout.class)
@@ -36,11 +43,45 @@ public class CalendarView extends VerticalLayout {
     private final AppointmentRepository appointmentRepository;
     private final GoogleCalendarService googleCalendarService;
 
-    private Grid<Appointment> grid;
+    // Navigation and state
+    private LocalDate currentTargetDate = LocalDate.now();
+    private ActiveView currentView = ActiveView.WEEK;
+
+    // View Components
+    private Div viewContainer;
+    private Span dateRangeLabel;
+    private DatePicker dateNavigatorPicker;
+    
+    // List View Components
+    private Grid<Appointment> listGrid;
     private TextField searchField;
     private DatePicker dateFilter;
 
+    // Buttons
+    private Button dayViewBtn;
+    private Button weekViewBtn;
+    private Button monthViewBtn;
+    private Button listViewBtn;
+
+    // Layout for Statistics
+    private HorizontalLayout statsLayout;
+
     private static final DateTimeFormatter GERMAN_DATE_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+
+    private enum ActiveView {
+        DAY, WEEK, MONTH, LIST
+    }
+
+    private static final List<LocalTime> WORK_SLOTS = Arrays.asList(
+            LocalTime.of(9, 0),
+            LocalTime.of(10, 0),
+            LocalTime.of(11, 0),
+            LocalTime.of(12, 0),
+            LocalTime.of(13, 0),
+            LocalTime.of(14, 0),
+            LocalTime.of(15, 0),
+            LocalTime.of(16, 0)
+    );
 
     public CalendarView(AppointmentRepository appointmentRepository, GoogleCalendarService googleCalendarService) {
         this.appointmentRepository = appointmentRepository;
@@ -50,72 +91,659 @@ public class CalendarView extends VerticalLayout {
         setPadding(true);
         addClassName(LumoUtility.Background.BASE);
 
-        // Filter Layout
-        HorizontalLayout filterLayout = new HorizontalLayout();
-        filterLayout.setWidthFull();
-        filterLayout.setSpacing(true);
-        filterLayout.addClassNames(LumoUtility.Margin.Bottom.MEDIUM);
+        // Header controls (View switching and Date Navigation)
+        HorizontalLayout controlHeader = createControlHeader();
+        add(controlHeader);
 
-        searchField = new TextField();
+        // Statistics layout
+        statsLayout = new HorizontalLayout();
+        statsLayout.setWidthFull();
+        statsLayout.setSpacing(true);
+        statsLayout.addClassNames(LumoUtility.Margin.Bottom.MEDIUM, LumoUtility.FlexWrap.WRAP);
+        add(statsLayout);
+
+        // Main View Container
+        viewContainer = new Div();
+        viewContainer.setSizeFull();
+        add(viewContainer);
+
+        // Initialize sub-components for List view (stored but only displayed when currentView == LIST)
+        initListViewComponents();
+
+        // Render initially
+        updateView();
+    }
+
+    private HorizontalLayout createControlHeader() {
+        HorizontalLayout header = new HorizontalLayout();
+        header.setWidthFull();
+        header.setSpacing(true);
+        header.setAlignItems(Alignment.CENTER);
+        header.setJustifyContentMode(JustifyContentMode.BETWEEN);
+        header.addClassNames(LumoUtility.Margin.Bottom.MEDIUM, LumoUtility.FlexWrap.WRAP);
+
+        // Part 1: View switcher button group
+        HorizontalLayout switcherLayout = new HorizontalLayout();
+        switcherLayout.setSpacing(false);
+        switcherLayout.addClassName("button-group");
+
+        dayViewBtn = new Button("Tag");
+        dayViewBtn.addClickListener(e -> switchView(ActiveView.DAY));
+        
+        weekViewBtn = new Button("Woche");
+        weekViewBtn.addClickListener(e -> switchView(ActiveView.WEEK));
+        
+        monthViewBtn = new Button("Monat");
+        monthViewBtn.addClickListener(e -> switchView(ActiveView.MONTH));
+        
+        listViewBtn = new Button("Termin-Liste");
+        listViewBtn.addClickListener(e -> switchView(ActiveView.LIST));
+
+        switcherLayout.add(dayViewBtn, weekViewBtn, monthViewBtn, listViewBtn);
+
+        // Part 2: Navigation controls
+        HorizontalLayout navigationLayout = new HorizontalLayout();
+        navigationLayout.setSpacing(true);
+        navigationLayout.setAlignItems(Alignment.CENTER);
+
+        Button prevBtn = new Button(new Icon(VaadinIcon.ANGLE_LEFT));
+        prevBtn.addClickListener(e -> navigateDate(-1));
+
+        Button todayBtn = new Button("Heute");
+        todayBtn.addClickListener(e -> {
+            currentTargetDate = LocalDate.now();
+            updateView();
+        });
+
+        Button nextBtn = new Button(new Icon(VaadinIcon.ANGLE_RIGHT));
+        nextBtn.addClickListener(e -> navigateDate(1));
+
+        dateNavigatorPicker = new DatePicker();
+        dateNavigatorPicker.setPlaceholder("Datum springen...");
+        dateNavigatorPicker.addValueChangeListener(e -> {
+            if (e.getValue() != null) {
+                currentTargetDate = e.getValue();
+                updateView();
+            }
+        });
+
+        navigationLayout.add(prevBtn, todayBtn, nextBtn, dateNavigatorPicker);
+
+        // Part 3: Label for current selection
+        dateRangeLabel = new Span();
+        dateRangeLabel.addClassNames(
+                LumoUtility.FontSize.XLARGE,
+                LumoUtility.FontWeight.BOLD,
+                LumoUtility.TextColor.PRIMARY
+        );
+
+        header.add(switcherLayout, navigationLayout, dateRangeLabel);
+        return header;
+    }
+
+    private void initListViewComponents() {
+        searchField = new TextField("Namenssuche");
         searchField.setPlaceholder("Nach Namen filtern...");
         searchField.setClearButtonVisible(true);
         searchField.setValueChangeMode(ValueChangeMode.LAZY);
         searchField.setValueChangeTimeout(300);
-        searchField.addValueChangeListener(e -> refreshGrid());
+        searchField.addValueChangeListener(e -> refreshListView());
         searchField.setPrefixComponent(new Icon(VaadinIcon.SEARCH));
 
         dateFilter = new DatePicker("Datum filtern");
         dateFilter.setClearButtonVisible(true);
-        dateFilter.addValueChangeListener(e -> refreshGrid());
-        // align search field vertically with datepicker
-        searchField.setLabel("Namenssuche");
+        dateFilter.addValueChangeListener(e -> refreshListView());
 
-        filterLayout.add(searchField, dateFilter);
-        filterLayout.setAlignItems(Alignment.END);
-        add(filterLayout);
+        listGrid = new Grid<>(Appointment.class, false);
+        listGrid.setSizeFull();
+        listGrid.addClassNames(LumoUtility.Border.ALL, LumoUtility.BorderColor.CONTRAST_10);
 
-        // Grid Configuration
-        grid = new Grid<>(Appointment.class, false);
-        grid.setSizeFull();
-        grid.addClassNames(LumoUtility.Border.ALL, LumoUtility.BorderColor.CONTRAST_10);
-
-        grid.addColumn(Appointment::getCustomerName)
+        listGrid.addColumn(Appointment::getCustomerName)
                 .setHeader("Kunde")
                 .setSortable(true)
                 .setAutoWidth(true);
 
-        grid.addColumn(a -> a.getDate().format(GERMAN_DATE_FORMAT))
+        listGrid.addColumn(a -> a.getDate().format(GERMAN_DATE_FORMAT))
                 .setHeader("Datum")
                 .setSortable(true)
                 .setComparator(Comparator.comparing(Appointment::getDate))
                 .setAutoWidth(true);
 
-        grid.addColumn(a -> a.getTime().toString() + " Uhr")
+        listGrid.addColumn(a -> a.getTime().toString() + " Uhr")
                 .setHeader("Uhrzeit")
                 .setSortable(true)
                 .setComparator(Comparator.comparing(Appointment::getTime))
                 .setAutoWidth(true);
 
-        grid.addColumn(Appointment::getTelegramChatId)
+        listGrid.addColumn(Appointment::getTelegramChatId)
                 .setHeader("Telegram Chat ID")
                 .setAutoWidth(true);
 
-        grid.addColumn(new ComponentRenderer<>(this::createStatusBadge))
+        listGrid.addColumn(new ComponentRenderer<>(this::createStatusBadge))
                 .setHeader("Status")
                 .setAutoWidth(true);
 
-        grid.addColumn(new ComponentRenderer<>(this::createActionButtons))
+        listGrid.addColumn(new ComponentRenderer<>(this::createActionButtons))
                 .setHeader("Aktionen")
                 .setAutoWidth(true);
+    }
 
-        add(grid);
-        refreshGrid();
+    private void switchView(ActiveView view) {
+        this.currentView = view;
+        updateView();
+    }
+
+    private void navigateDate(int direction) {
+        switch (currentView) {
+            case DAY:
+                currentTargetDate = currentTargetDate.plusDays(direction);
+                break;
+            case WEEK:
+                currentTargetDate = currentTargetDate.plusWeeks(direction);
+                break;
+            case MONTH:
+                currentTargetDate = currentTargetDate.plusMonths(direction);
+                break;
+            case LIST:
+                currentTargetDate = currentTargetDate.plusDays(direction);
+                break;
+        }
+        updateView();
+    }
+
+    private void updateView() {
+        // Update switcher buttons UI state
+        updateSwitcherButtons();
+
+        // Clear existing containers
+        viewContainer.removeAll();
+        statsLayout.removeAll();
+
+        // Load confirmed appointments
+        List<Appointment> allAppointments = appointmentRepository.findAll();
+        List<Appointment> confirmed = allAppointments.stream()
+                .filter(a -> "CONFIRMED".equals(a.getStatus()))
+                .toList();
+
+        // Render Stats and View based on selection
+        switch (currentView) {
+            case DAY:
+                renderDayStats(confirmed);
+                renderDayView(confirmed);
+                break;
+            case WEEK:
+                renderWeekStats(confirmed);
+                renderWeekView(confirmed);
+                break;
+            case MONTH:
+                renderMonthStats(confirmed);
+                renderMonthView(confirmed);
+                break;
+            case LIST:
+                renderListView();
+                break;
+        }
+    }
+
+    private void updateSwitcherButtons() {
+        dayViewBtn.removeClassName(LumoUtility.Background.PRIMARY);
+        dayViewBtn.removeThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        weekViewBtn.removeClassName(LumoUtility.Background.PRIMARY);
+        weekViewBtn.removeThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        monthViewBtn.removeClassName(LumoUtility.Background.PRIMARY);
+        monthViewBtn.removeThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        listViewBtn.removeClassName(LumoUtility.Background.PRIMARY);
+        listViewBtn.removeThemeVariants(ButtonVariant.LUMO_PRIMARY);
+
+        switch (currentView) {
+            case DAY:
+                dayViewBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+                break;
+            case WEEK:
+                weekViewBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+                break;
+            case MONTH:
+                monthViewBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+                break;
+            case LIST:
+                listViewBtn.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+                break;
+        }
+    }
+
+    // --- DAY VIEW ---
+    private void renderDayView(List<Appointment> confirmed) {
+        dateRangeLabel.setText("Tag: " + currentTargetDate.format(GERMAN_DATE_FORMAT));
+
+        VerticalLayout dayLayout = new VerticalLayout();
+        dayLayout.setWidthFull();
+        dayLayout.setSpacing(true);
+        dayLayout.setPadding(false);
+
+        for (LocalTime slot : WORK_SLOTS) {
+            HorizontalLayout row = new HorizontalLayout();
+            row.setWidthFull();
+            row.setAlignItems(Alignment.CENTER);
+            row.setSpacing(true);
+            row.addClassNames(
+                    LumoUtility.Padding.MEDIUM,
+                    LumoUtility.Border.ALL,
+                    LumoUtility.BorderColor.CONTRAST_10,
+                    LumoUtility.BorderRadius.MEDIUM,
+                    LumoUtility.BoxShadow.SMALL
+            );
+
+            Span timeSpan = new Span(slot.toString() + " Uhr");
+            timeSpan.addClassNames(
+                    LumoUtility.FontWeight.BOLD,
+                    LumoUtility.FontSize.MEDIUM,
+                    LumoUtility.TextColor.PRIMARY
+            );
+            timeSpan.setMinWidth("110px");
+
+            Optional<Appointment> booking = confirmed.stream()
+                    .filter(a -> a.getDate().equals(currentTargetDate) && a.getTime().equals(slot))
+                    .findFirst();
+
+            Div cellContent = new Div();
+            cellContent.setWidthFull();
+
+            if (booking.isPresent()) {
+                Appointment app = booking.get();
+                row.getElement().getStyle().set("background-color", "var(--lumo-primary-color-10pct)");
+                row.addClassName(LumoUtility.BorderColor.PRIMARY);
+
+                Span info = new Span("Gebucht von: " + app.getCustomerName() + " (Chat ID: " + app.getTelegramChatId() + ")");
+                info.addClassNames(LumoUtility.FontWeight.BOLD, LumoUtility.FontSize.MEDIUM);
+
+                Button cancelBtn = new Button("Stornieren", new Icon(VaadinIcon.CLOSE));
+                cancelBtn.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_SMALL);
+                cancelBtn.addClickListener(e -> openCancelConfirmationDialog(app));
+
+                HorizontalLayout rowContent = new HorizontalLayout(info, cancelBtn);
+                rowContent.setWidthFull();
+                rowContent.setJustifyContentMode(JustifyContentMode.BETWEEN);
+                rowContent.setAlignItems(Alignment.CENTER);
+                cellContent.add(rowContent);
+            } else {
+                row.getElement().getStyle().set("background-color", "var(--lumo-success-color-10pct)");
+                row.addClassName(LumoUtility.BorderColor.SUCCESS);
+
+                Span free = new Span("Frei und verfügbar");
+                free.addClassNames(LumoUtility.TextColor.SUCCESS, LumoUtility.FontWeight.MEDIUM);
+                cellContent.add(free);
+            }
+
+            row.add(timeSpan, cellContent);
+            dayLayout.add(row);
+        }
+
+        viewContainer.add(dayLayout);
+    }
+
+    private void renderDayStats(List<Appointment> confirmed) {
+        long count = confirmed.stream()
+                .filter(a -> a.getDate().equals(currentTargetDate))
+                .count();
+
+        double occupancy = (count * 100.0) / WORK_SLOTS.size();
+        statsLayout.add(
+                createStatIndicatorCard("Tagesauslastung", String.format("%.0f%%", occupancy), count + " / " + WORK_SLOTS.size() + " belegt", occupancy / 100.0),
+                createStatHourCard(confirmed)
+        );
+    }
+
+    // --- WEEK VIEW ---
+    private void renderWeekView(List<Appointment> confirmed) {
+        LocalDate startOfWeek = currentTargetDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        LocalDate endOfWeek = startOfWeek.plusDays(4);
+        dateRangeLabel.setText("Woche: " + startOfWeek.format(DateTimeFormatter.ofPattern("dd.MM.")) + " - " + endOfWeek.format(GERMAN_DATE_FORMAT));
+
+        Div weekGrid = new Div();
+        weekGrid.setWidthFull();
+        weekGrid.getElement().getStyle()
+                .set("display", "grid")
+                .set("grid-template-columns", "120px repeat(5, 1fr)")
+                .set("gap", "12px")
+                .set("margin-top", "10px");
+
+        // Weekday headers
+        weekGrid.add(new Div()); // Top-left corner cell
+        for (int i = 0; i < 5; i++) {
+            LocalDate day = startOfWeek.plusDays(i);
+            String label = day.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.GERMAN) + " (" + day.format(DateTimeFormatter.ofPattern("dd.MM.")) + ")";
+            Div dayHeader = new Div(new Span(label));
+            dayHeader.addClassNames(
+                    LumoUtility.FontWeight.BOLD,
+                    LumoUtility.TextAlignment.CENTER,
+                    LumoUtility.Padding.SMALL,
+                    LumoUtility.Background.CONTRAST_5,
+                    LumoUtility.BorderRadius.MEDIUM
+            );
+            weekGrid.add(dayHeader);
+        }
+
+        // Rows for each hour slot
+        for (LocalTime slot : WORK_SLOTS) {
+            // Time header cell
+            Div timeCell = new Div(new Span(slot.toString() + " - " + slot.plusHours(1).toString()));
+            timeCell.addClassNames(
+                    LumoUtility.FontSize.SMALL,
+                    LumoUtility.TextColor.SECONDARY,
+                    LumoUtility.FontWeight.MEDIUM,
+                    LumoUtility.TextAlignment.CENTER,
+                    LumoUtility.Padding.Vertical.MEDIUM
+            );
+            weekGrid.add(timeCell);
+
+            for (int i = 0; i < 5; i++) {
+                LocalDate day = startOfWeek.plusDays(i);
+                Optional<Appointment> booking = confirmed.stream()
+                        .filter(a -> a.getDate().equals(day) && a.getTime().equals(slot))
+                        .findFirst();
+
+                Div cell = new Div();
+                cell.addClassNames(
+                        LumoUtility.Padding.SMALL,
+                        LumoUtility.BorderRadius.MEDIUM,
+                        LumoUtility.Border.ALL,
+                        LumoUtility.BorderColor.CONTRAST_10,
+                        LumoUtility.TextAlignment.CENTER
+                );
+                cell.getElement().getStyle().set("min-height", "60px");
+
+                if (booking.isPresent()) {
+                    Appointment app = booking.get();
+                    Span name = new Span(app.getCustomerName());
+                    name.addClassNames(LumoUtility.FontWeight.BOLD, LumoUtility.FontSize.SMALL);
+
+                    Button cancelBtn = new Button(new Icon(VaadinIcon.CLOSE));
+                    cancelBtn.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
+                    cancelBtn.getElement().setAttribute("title", "Stornieren");
+                    cancelBtn.addClickListener(e -> openCancelConfirmationDialog(app));
+
+                    HorizontalLayout cellLayout = new HorizontalLayout(name, cancelBtn);
+                    cellLayout.setWidthFull();
+                    cellLayout.setJustifyContentMode(JustifyContentMode.BETWEEN);
+                    cellLayout.setAlignItems(Alignment.CENTER);
+
+                    cell.add(cellLayout);
+                    cell.getElement().getStyle().set("background-color", "var(--lumo-primary-color-10pct)");
+                    cell.addClassName(LumoUtility.BorderColor.PRIMARY);
+                } else {
+                    Span freeSpan = new Span("Frei");
+                    freeSpan.addClassNames(LumoUtility.TextColor.SECONDARY, LumoUtility.FontSize.SMALL);
+                    cell.add(freeSpan);
+                    cell.getElement().getStyle().set("background-color", "var(--lumo-contrast-5pct)");
+                }
+                weekGrid.add(cell);
+            }
+        }
+
+        viewContainer.add(weekGrid);
+    }
+
+    private void renderWeekStats(List<Appointment> confirmed) {
+        LocalDate startOfWeek = currentTargetDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        LocalDate endOfWeek = startOfWeek.plusDays(4);
+
+        long count = confirmed.stream()
+                .filter(a -> !a.getDate().isBefore(startOfWeek) && !a.getDate().isAfter(endOfWeek))
+                .count();
+
+        int totalSlots = WORK_SLOTS.size() * 5; // 5 business days
+        double occupancy = (count * 100.0) / totalSlots;
+
+        statsLayout.add(
+                createStatIndicatorCard("Wochenauslastung (Mo-Fr)", String.format("%.0f%%", occupancy), count + " / " + totalSlots + " belegt", occupancy / 100.0),
+                createStatHourCard(confirmed)
+        );
+    }
+
+    // --- MONTH VIEW ---
+    private void renderMonthView(List<Appointment> confirmed) {
+        dateRangeLabel.setText("Monat: " + currentTargetDate.getMonth().getDisplayName(TextStyle.FULL, Locale.GERMAN) + " " + currentTargetDate.getYear());
+
+        Div monthGrid = new Div();
+        monthGrid.setWidthFull();
+        monthGrid.getElement().getStyle()
+                .set("display", "grid")
+                .set("grid-template-columns", "repeat(7, 1fr)")
+                .set("gap", "10px")
+                .set("margin-top", "10px");
+
+        // Weekday headers (Mon-Sun)
+        String[] weekdays = {"Mon", "Die", "Mit", "Don", "Fre", "Sam", "Son"};
+        for (String dayName : weekdays) {
+            Div dayHeader = new Div(new Span(dayName));
+            dayHeader.addClassNames(
+                    LumoUtility.FontWeight.BOLD,
+                    LumoUtility.TextAlignment.CENTER,
+                    LumoUtility.Padding.SMALL,
+                    LumoUtility.Background.CONTRAST_5,
+                    LumoUtility.BorderRadius.MEDIUM
+            );
+            monthGrid.add(dayHeader);
+        }
+
+        LocalDate firstOfMonth = currentTargetDate.withDayOfMonth(1);
+        int lengthOfMonth = firstOfMonth.lengthOfMonth();
+        int startDayOfWeek = firstOfMonth.getDayOfWeek().getValue(); // Monday is 1
+
+        // Padding before 1st of month
+        for (int i = 1; i < startDayOfWeek; i++) {
+            monthGrid.add(new Div());
+        }
+
+        for (int d = 1; d <= lengthOfMonth; d++) {
+            LocalDate cellDate = firstOfMonth.withDayOfMonth(d);
+            List<Appointment> dayBookings = confirmed.stream()
+                    .filter(a -> a.getDate().equals(cellDate))
+                    .toList();
+
+            Div cell = new Div();
+            cell.addClassNames(
+                    LumoUtility.Padding.SMALL,
+                    LumoUtility.BorderRadius.MEDIUM,
+                    LumoUtility.Border.ALL,
+                    LumoUtility.BorderColor.CONTRAST_10,
+                    LumoUtility.Background.BASE
+            );
+            cell.getElement().getStyle()
+                    .set("min-height", "85px")
+                    .set("cursor", "pointer");
+
+            if (cellDate.equals(LocalDate.now())) {
+                cell.addClassName(LumoUtility.BorderColor.PRIMARY);
+                cell.getElement().getStyle().set("border-width", "2px");
+            }
+
+            // Click navigates to DAY view
+            cell.addClickListener(e -> {
+                this.currentTargetDate = cellDate;
+                this.currentView = ActiveView.DAY;
+                updateView();
+            });
+
+            Span dayNum = new Span(String.valueOf(d));
+            dayNum.addClassNames(LumoUtility.FontWeight.BOLD, LumoUtility.FontSize.SMALL);
+            cell.add(dayNum);
+
+            if (!dayBookings.isEmpty()) {
+                Div badgeWrapper = new Div();
+                badgeWrapper.addClassNames(LumoUtility.Margin.Top.SMALL);
+                
+                Span badge = new Span(dayBookings.size() + (dayBookings.size() == 1 ? " Termin" : " Termine"));
+                badge.getElement().getThemeList().add("badge primary small");
+                badgeWrapper.add(badge);
+                cell.add(badgeWrapper);
+                
+                cell.getElement().getStyle().set("background-color", "var(--lumo-primary-color-10pct)");
+            } else {
+                // If it is a weekday, highlight as empty free space
+                if (cellDate.getDayOfWeek() != DayOfWeek.SATURDAY && cellDate.getDayOfWeek() != DayOfWeek.SUNDAY) {
+                    cell.getElement().getStyle().set("background-color", "var(--lumo-success-color-5pct)");
+                }
+            }
+
+            monthGrid.add(cell);
+        }
+
+        viewContainer.add(monthGrid);
+    }
+
+    private void renderMonthStats(List<Appointment> confirmed) {
+        LocalDate firstDay = currentTargetDate.withDayOfMonth(1);
+        LocalDate lastDay = firstDay.plusDays(firstDay.lengthOfMonth() - 1);
+
+        // Count confirmed bookings for that month
+        long count = confirmed.stream()
+                .filter(a -> !a.getDate().isBefore(firstDay) && !a.getDate().isAfter(lastDay))
+                .count();
+
+        // Calculate available slots in business days (Mon-Fri)
+        int totalBusinessDays = 0;
+        for (int d = 1; d <= firstDay.lengthOfMonth(); d++) {
+            LocalDate date = firstDay.withDayOfMonth(d);
+            if (date.getDayOfWeek() != DayOfWeek.SATURDAY && date.getDayOfWeek() != DayOfWeek.SUNDAY) {
+                totalBusinessDays++;
+            }
+        }
+
+        int totalSlots = totalBusinessDays * WORK_SLOTS.size();
+        double occupancy = totalSlots > 0 ? (count * 100.0) / totalSlots : 0;
+
+        statsLayout.add(
+                createStatIndicatorCard("Monatsauslastung (Mo-Fr)", String.format("%.0f%%", occupancy), count + " / " + totalSlots + " belegt", occupancy / 100.0),
+                createStatHourCard(confirmed)
+        );
+    }
+
+    // --- LIST VIEW ---
+    private void renderListView() {
+        dateRangeLabel.setText("Terminübersicht");
+
+        // Filter layout
+        HorizontalLayout filterLayout = new HorizontalLayout();
+        filterLayout.setWidthFull();
+        filterLayout.setSpacing(true);
+        filterLayout.addClassNames(LumoUtility.Margin.Bottom.MEDIUM);
+        filterLayout.setAlignItems(Alignment.END);
+        filterLayout.add(searchField, dateFilter);
+
+        VerticalLayout listLayout = new VerticalLayout(filterLayout, listGrid);
+        listLayout.setSizeFull();
+        listLayout.setPadding(false);
+
+        viewContainer.add(listLayout);
+        refreshListView();
+    }
+
+    private void refreshListView() {
+        String filterText = searchField.getValue();
+        LocalDate filterDate = dateFilter.getValue();
+
+        List<Appointment> appointments = appointmentRepository.findAll().stream()
+                .filter(a -> filterText == null || filterText.isEmpty() ||
+                        a.getCustomerName().toLowerCase().contains(filterText.toLowerCase()))
+                .filter(a -> filterDate == null || a.getDate().equals(filterDate))
+                .sorted(Comparator.comparing(Appointment::getDate)
+                        .thenComparing(Appointment::getTime))
+                .toList();
+
+        listGrid.setItems(appointments);
+    }
+
+    // --- HELPER RENDERING METHODS ---
+    private Div createStatIndicatorCard(String title, String mainVal, String subVal, double progress) {
+        Div card = new Div();
+        card.addClassNames(
+                LumoUtility.Background.BASE,
+                LumoUtility.Border.ALL,
+                LumoUtility.BorderColor.CONTRAST_10,
+                LumoUtility.BorderRadius.LARGE,
+                LumoUtility.Padding.LARGE,
+                LumoUtility.BoxShadow.SMALL,
+                LumoUtility.Flex.GROW
+        );
+        card.setMinWidth("260px");
+
+        VerticalLayout cardLayout = new VerticalLayout();
+        cardLayout.setPadding(false);
+        cardLayout.setSpacing(true);
+
+        Span titleSpan = new Span(title);
+        titleSpan.addClassNames(LumoUtility.FontSize.SMALL, LumoUtility.TextColor.SECONDARY, LumoUtility.FontWeight.MEDIUM);
+
+        Span valueSpan = new Span(mainVal);
+        valueSpan.addClassNames(LumoUtility.FontSize.XXXLARGE, LumoUtility.FontWeight.BOLD, LumoUtility.TextColor.PRIMARY);
+
+        ProgressBar progressBar = new ProgressBar(0, 1, progress);
+        if (progress > 0.8) {
+            progressBar.getElement().setAttribute("theme", "error");
+        } else if (progress > 0.5) {
+            progressBar.getElement().setAttribute("theme", "contrast");
+        } else {
+            progressBar.getElement().setAttribute("theme", "success");
+        }
+
+        Span subSpan = new Span(subVal);
+        subSpan.addClassNames(LumoUtility.FontSize.XSMALL, LumoUtility.TextColor.SECONDARY);
+
+        cardLayout.add(titleSpan, valueSpan, progressBar, subSpan);
+        card.add(cardLayout);
+        return card;
+    }
+
+    private Div createStatHourCard(List<Appointment> confirmed) {
+        Div card = new Div();
+        card.addClassNames(
+                LumoUtility.Background.BASE,
+                LumoUtility.Border.ALL,
+                LumoUtility.BorderColor.CONTRAST_10,
+                LumoUtility.BorderRadius.LARGE,
+                LumoUtility.Padding.LARGE,
+                LumoUtility.BoxShadow.SMALL,
+                LumoUtility.Flex.GROW
+        );
+        card.setMinWidth("260px");
+
+        // Calculate most popular hour
+        Map<LocalTime, Integer> hourCounts = new HashMap<>();
+        for (Appointment app : confirmed) {
+            hourCounts.put(app.getTime(), hourCounts.getOrDefault(app.getTime(), 0) + 1);
+        }
+        Optional<Map.Entry<LocalTime, Integer>> maxEntry = hourCounts.entrySet().stream()
+                .max(Map.Entry.comparingByValue());
+        String peakHour = maxEntry.map(e -> e.getKey().toString() + " Uhr (" + e.getValue() + " Buchungen)")
+                .orElse("Keine Buchungen");
+
+        VerticalLayout cardLayout = new VerticalLayout();
+        cardLayout.setPadding(false);
+        cardLayout.setSpacing(true);
+
+        Span titleSpan = new Span("Beliebteste Uhrzeit");
+        titleSpan.addClassNames(LumoUtility.FontSize.SMALL, LumoUtility.TextColor.SECONDARY, LumoUtility.FontWeight.MEDIUM);
+
+        Span valueSpan = new Span(peakHour);
+        valueSpan.addClassNames(LumoUtility.FontSize.LARGE, LumoUtility.FontWeight.BOLD);
+
+        Icon cardIcon = new Icon(VaadinIcon.TIME_FORWARD);
+        cardIcon.setColor("var(--lumo-primary-color)");
+        cardIcon.setSize("24px");
+
+        HorizontalLayout body = new HorizontalLayout(cardIcon, valueSpan);
+        body.setAlignItems(Alignment.CENTER);
+
+        cardLayout.add(titleSpan, body);
+        card.add(cardLayout);
+        return card;
     }
 
     private Span createStatusBadge(Appointment appointment) {
         String status = appointment.getStatus();
         Span badge = new Span(status);
-        
+
         switch (status) {
             case "CONFIRMED":
                 badge.getElement().getThemeList().add("badge success");
@@ -155,7 +783,7 @@ public class CalendarView extends VerticalLayout {
         ConfirmDialog dialog = new ConfirmDialog();
         dialog.setHeader("Termin stornieren?");
         dialog.setText(String.format("Möchtest du den Termin für %s am %s um %s Uhr wirklich stornieren? " +
-                "Dies löscht auch den Eintrag im Google Calendar.",
+                        "Dies löscht auch den Eintrag im Google Calendar.",
                 appointment.getCustomerName(),
                 appointment.getDate().format(GERMAN_DATE_FORMAT),
                 appointment.getTime().toString()));
@@ -169,19 +797,19 @@ public class CalendarView extends VerticalLayout {
                 // Delete from Google Calendar
                 if (appointment.getGoogleEventId() != null) {
                     googleCalendarService.deleteEvent(
-                            appointment.getGoogleEventId(), 
-                            appointment.getDate(), 
+                            appointment.getGoogleEventId(),
+                            appointment.getDate(),
                             appointment.getTime()
                     );
                 }
-                
+
                 // Update status in local DB
                 appointment.setStatus("CANCELLED");
                 appointmentRepository.save(appointment);
-                
+
                 Notification notification = Notification.show("Termin erfolgreich storniert.");
                 notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-                refreshGrid();
+                updateView();
             } catch (Exception ex) {
                 Notification notification = Notification.show("Fehler beim Stornieren des Termins: " + ex.getMessage());
                 notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
@@ -204,24 +832,9 @@ public class CalendarView extends VerticalLayout {
             appointmentRepository.delete(appointment);
             Notification notification = Notification.show("Eintrag aus Datenbank gelöscht.");
             notification.addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-            refreshGrid();
+            updateView();
         });
 
         dialog.open();
-    }
-
-    private void refreshGrid() {
-        String filterText = searchField.getValue();
-        LocalDate filterDate = dateFilter.getValue();
-
-        List<Appointment> appointments = appointmentRepository.findAll().stream()
-                .filter(a -> filterText == null || filterText.isEmpty() || 
-                        a.getCustomerName().toLowerCase().contains(filterText.toLowerCase()))
-                .filter(a -> filterDate == null || a.getDate().equals(filterDate))
-                .sorted(Comparator.comparing(Appointment::getDate)
-                        .thenComparing(Appointment::getTime))
-                .toList();
-
-        grid.setItems(appointments);
     }
 }
