@@ -338,10 +338,10 @@ public class CalendarView extends VerticalLayout {
             Span timeSpan = new Span(slot.toString() + " Uhr");
             timeSpan.addClassNames(
                     LumoUtility.FontWeight.BOLD,
-                    LumoUtility.FontSize.MEDIUM,
+                    LumoUtility.FontSize.XLARGE,
                     LumoUtility.TextColor.PRIMARY
             );
-            timeSpan.setMinWidth("110px");
+            timeSpan.setMinWidth("150px");
 
             Optional<Appointment> booking = confirmed.stream()
                     .filter(a -> a.getDate().equals(currentTargetDate) && a.getTime().equals(slot))
@@ -356,14 +356,14 @@ public class CalendarView extends VerticalLayout {
                 row.addClassName(LumoUtility.BorderColor.PRIMARY);
 
                 Span info = new Span("Kunde: " + app.getCustomerName() + " (Chat ID: " + app.getTelegramChatId() + ")");
-                info.addClassNames(LumoUtility.FontWeight.BOLD, LumoUtility.FontSize.MEDIUM);
+                info.addClassNames(LumoUtility.FontWeight.BOLD, LumoUtility.FontSize.LARGE);
 
                 Button moveBtn = new Button("Verschieben", new Icon(VaadinIcon.DATE_INPUT));
-                moveBtn.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_CONTRAST);
+                moveBtn.addThemeVariants(ButtonVariant.LUMO_CONTRAST);
                 moveBtn.addClickListener(e -> openRescheduleDialog(app));
 
                 Button cancelBtn = new Button("Stornieren", new Icon(VaadinIcon.CLOSE));
-                cancelBtn.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_SMALL);
+                cancelBtn.addThemeVariants(ButtonVariant.LUMO_ERROR);
                 cancelBtn.addClickListener(e -> openCancelConfirmationDialog(app));
 
                 HorizontalLayout rowContent = new HorizontalLayout(info, new HorizontalLayout(moveBtn, cancelBtn));
@@ -376,7 +376,7 @@ public class CalendarView extends VerticalLayout {
                 row.addClassName(LumoUtility.BorderColor.SUCCESS);
 
                 Span free = new Span("Frei und verfügbar");
-                free.addClassNames(LumoUtility.TextColor.SUCCESS, LumoUtility.FontWeight.MEDIUM);
+                free.addClassNames(LumoUtility.TextColor.SUCCESS, LumoUtility.FontWeight.BOLD, LumoUtility.FontSize.XLARGE);
                 cellContent.add(free);
             }
 
@@ -415,7 +415,7 @@ public class CalendarView extends VerticalLayout {
         weekGrid.setWidthFull();
         weekGrid.getElement().getStyle()
                 .set("display", "grid")
-                .set("grid-template-columns", "120px repeat(5, 1fr)")
+                .set("grid-template-columns", "150px repeat(5, 1fr)")
                 .set("gap", "12px")
                 .set("margin-top", "10px");
 
@@ -428,8 +428,9 @@ public class CalendarView extends VerticalLayout {
             dayHeader.addClassNames(
                     "calendar-header-cell",
                     LumoUtility.FontWeight.BOLD,
+                    LumoUtility.FontSize.LARGE,
                     LumoUtility.TextAlignment.CENTER,
-                    LumoUtility.Padding.SMALL
+                    LumoUtility.Padding.MEDIUM
             );
             weekGrid.add(dayHeader);
         }
@@ -439,7 +440,7 @@ public class CalendarView extends VerticalLayout {
             Div timeCell = new Div(new Span(slot.toString() + " - " + slot.plusHours(1).toString()));
             timeCell.addClassNames(
                     "time-sidebar-cell",
-                    LumoUtility.FontSize.SMALL,
+                    LumoUtility.FontSize.LARGE,
                     LumoUtility.FontWeight.BOLD,
                     LumoUtility.TextAlignment.CENTER,
                     LumoUtility.Padding.Vertical.MEDIUM
@@ -454,7 +455,7 @@ public class CalendarView extends VerticalLayout {
 
                 Div cell = new Div();
                 cell.addClassNames(
-                        LumoUtility.Padding.SMALL,
+                        LumoUtility.Padding.MEDIUM,
                         LumoUtility.TextAlignment.CENTER
                 );
                 cell.getElement().getStyle().set("min-height", "60px");
@@ -462,15 +463,15 @@ public class CalendarView extends VerticalLayout {
                 if (booking.isPresent()) {
                     Appointment app = booking.get();
                     Span name = new Span(app.getCustomerName());
-                    name.addClassNames(LumoUtility.FontWeight.BOLD, LumoUtility.FontSize.SMALL);
+                    name.addClassNames(LumoUtility.FontWeight.BOLD, LumoUtility.FontSize.LARGE);
 
                     Button moveBtn = new Button(new Icon(VaadinIcon.DATE_INPUT));
-                    moveBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
+                    moveBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
                     moveBtn.getElement().setAttribute("title", "Verschieben");
                     moveBtn.addClickListener(e -> openRescheduleDialog(app));
 
                     Button cancelBtn = new Button(new Icon(VaadinIcon.CLOSE));
-                    cancelBtn.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
+                    cancelBtn.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_TERTIARY);
                     cancelBtn.getElement().setAttribute("title", "Stornieren");
                     cancelBtn.addClickListener(e -> openCancelConfirmationDialog(app));
 
@@ -483,7 +484,7 @@ public class CalendarView extends VerticalLayout {
                     cell.addClassNames("calendar-cell-booked");
                 } else {
                     Span freeSpan = new Span("Frei");
-                    freeSpan.addClassNames(LumoUtility.FontWeight.BOLD, LumoUtility.FontSize.SMALL);
+                    freeSpan.addClassNames(LumoUtility.FontWeight.BOLD, LumoUtility.FontSize.LARGE);
                     cell.add(freeSpan);
                     cell.addClassNames("calendar-cell-free");
                 }
@@ -844,7 +845,7 @@ public class CalendarView extends VerticalLayout {
         cardLayout.setSpacing(true);
 
         Span titleSpan = new Span(title);
-        titleSpan.addClassNames(LumoUtility.FontSize.SMALL, LumoUtility.TextColor.SECONDARY, LumoUtility.FontWeight.MEDIUM);
+        titleSpan.addClassNames(LumoUtility.FontSize.LARGE, LumoUtility.TextColor.SECONDARY, LumoUtility.FontWeight.BOLD);
 
         Span valueSpan = new Span(mainVal);
         valueSpan.addClassNames(LumoUtility.FontSize.XXXLARGE, LumoUtility.FontWeight.BOLD, LumoUtility.TextColor.PRIMARY);
@@ -859,7 +860,7 @@ public class CalendarView extends VerticalLayout {
         }
 
         Span subSpan = new Span(subVal);
-        subSpan.addClassNames(LumoUtility.FontSize.XSMALL, LumoUtility.TextColor.SECONDARY);
+        subSpan.addClassNames(LumoUtility.FontSize.MEDIUM, LumoUtility.TextColor.SECONDARY);
 
         cardLayout.add(titleSpan, valueSpan, progressBar, subSpan);
         card.add(cardLayout);
@@ -899,7 +900,7 @@ public class CalendarView extends VerticalLayout {
         textLayout.setPadding(false);
 
         Span titleSpan = new Span(title);
-        titleSpan.addClassNames(LumoUtility.FontSize.SMALL, LumoUtility.TextColor.SECONDARY, LumoUtility.FontWeight.MEDIUM);
+        titleSpan.addClassNames(LumoUtility.FontSize.LARGE, LumoUtility.TextColor.SECONDARY, LumoUtility.FontWeight.BOLD);
 
         Span valueSpan = new Span(value);
         valueSpan.addClassNames(LumoUtility.FontSize.XXXLARGE, LumoUtility.FontWeight.BOLD);
@@ -944,7 +945,7 @@ public class CalendarView extends VerticalLayout {
         cardLayout.setSpacing(true);
 
         Span titleSpan = new Span("Beliebteste Uhrzeit");
-        titleSpan.addClassNames(LumoUtility.FontSize.SMALL, LumoUtility.TextColor.SECONDARY, LumoUtility.FontWeight.MEDIUM);
+        titleSpan.addClassNames(LumoUtility.FontSize.LARGE, LumoUtility.TextColor.SECONDARY, LumoUtility.FontWeight.BOLD);
 
         Span valueSpan = new Span(peakHour);
         valueSpan.addClassNames(LumoUtility.FontSize.LARGE, LumoUtility.FontWeight.BOLD);

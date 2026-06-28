@@ -187,9 +187,9 @@ public class DashboardView extends VerticalLayout {
 
         Span titleSpan = new Span(title);
         titleSpan.addClassNames(
-                LumoUtility.FontSize.SMALL,
+                LumoUtility.FontSize.LARGE,
                 LumoUtility.TextColor.SECONDARY,
-                LumoUtility.FontWeight.MEDIUM
+                LumoUtility.FontWeight.BOLD
         );
 
         Span valueSpan = new Span(value);
@@ -233,14 +233,14 @@ public class DashboardView extends VerticalLayout {
 
         Span titleSpan = new Span(title);
         titleSpan.addClassNames(
-                LumoUtility.FontSize.SMALL,
+                LumoUtility.FontSize.LARGE,
                 LumoUtility.TextColor.SECONDARY,
-                LumoUtility.FontWeight.MEDIUM
+                LumoUtility.FontWeight.BOLD
         );
 
         Span valueSpan = new Span(statusText);
         valueSpan.addClassNames(
-                LumoUtility.FontSize.MEDIUM,
+                LumoUtility.FontSize.LARGE,
                 LumoUtility.FontWeight.BOLD
         );
         valueSpan.getElement().getStyle().set("color", isSuccess ? "var(--lumo-success-text-color)" : "var(--lumo-error-text-color)");
@@ -291,10 +291,10 @@ public class DashboardView extends VerticalLayout {
                 .set("display", "inline-block");
 
         Span label = new Span(labelText + ": ");
-        label.addClassNames(LumoUtility.FontWeight.BOLD, LumoUtility.FontSize.SMALL);
+        label.addClassNames(LumoUtility.FontWeight.BOLD, LumoUtility.FontSize.LARGE);
 
         Span status = new Span(statusDetail);
-        status.addClassNames(LumoUtility.FontSize.SMALL, LumoUtility.TextColor.SECONDARY);
+        status.addClassNames(LumoUtility.FontSize.LARGE, LumoUtility.TextColor.SECONDARY);
 
         layout.add(led, label, status);
         return layout;
