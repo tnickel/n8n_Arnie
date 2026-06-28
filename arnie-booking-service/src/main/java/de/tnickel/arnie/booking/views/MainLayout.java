@@ -36,55 +36,84 @@ public class MainLayout extends AppLayout {
             "const style = document.createElement('style');" +
             "style.innerHTML = `" +
             "  body {" +
-            "    background: linear-gradient(rgba(240, 242, 245, 0.92), rgba(240, 242, 245, 0.92)), url('/images/tech_metal_bg.png') !important;" +
+            "    background: url('/images/bright_silver_metal_bg.png') !important;" +
             "    background-size: cover !important;" +
             "    background-attachment: fixed !important;" +
             "    background-position: center !important;" +
             "    margin: 0;" +
             "  }" +
             "  [theme~='dark'] body {" +
-            "    background: linear-gradient(rgba(13, 17, 23, 0.88), rgba(13, 17, 23, 0.88)), url('/images/tech_metal_bg.png') !important;" +
+            "    background: linear-gradient(rgba(20, 24, 33, 0.45), rgba(20, 24, 33, 0.45)), url('/images/bright_silver_metal_bg.png') !important;" +
             "  }" +
             "  vaadin-app-layout {" +
             "    background: transparent !important;" +
             "  }" +
-            "  .app-view, vaadin-vertical-layout, vaadin-split-layout, vaadin-scroller {" +
+            "  .app-view {" +
+            "    background: rgba(235, 238, 242, 0.45) url('/images/bright_silver_metal_bg.png') !important;" +
+            "    background-blend-mode: overlay !important;" +
+            "    border: 3px solid #d0d5dd !important;" +
+            "    border-radius: 20px !important;" +
+            "    box-shadow: inset 0 2px 10px rgba(0,0,0,0.06), 0 8px 30px rgba(0,0,0,0.08) !important;" +
+            "    margin: 16px !important;" +
+            "    padding: 24px !important;" +
+            "  }" +
+            "  [theme~='dark'] .app-view {" +
+            "    background: rgba(30, 35, 45, 0.55) url('/images/bright_silver_metal_bg.png') !important;" +
+            "    background-blend-mode: overlay !important;" +
+            "    border: 3px solid #3f4756 !important;" +
+            "    box-shadow: inset 0 2px 15px rgba(0,0,0,0.4), 0 8px 35px rgba(0,0,0,0.3) !important;" +
+            "  }" +
+            "  vaadin-vertical-layout, vaadin-split-layout, vaadin-scroller {" +
             "    background: transparent !important;" +
             "  }" +
             "  vaadin-app-layout [slot='navbar'] {" +
-            "    background: rgba(255, 255, 255, 0.45) !important;" +
+            "    background: rgba(255, 255, 255, 0.65) !important;" +
             "    backdrop-filter: blur(20px) !important;" +
             "    -webkit-backdrop-filter: blur(20px) !important;" +
-            "    border-bottom: 1px solid rgba(255, 255, 255, 0.3) !important;" +
+            "    border-bottom: 2px solid #b8c0cc !important;" +
             "  }" +
             "  [theme~='dark'] vaadin-app-layout [slot='navbar'] {" +
-            "    background: rgba(18, 22, 28, 0.55) !important;" +
-            "    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;" +
+            "    background: rgba(18, 22, 28, 0.75) !important;" +
+            "    border-bottom: 2px solid #3d4655 !important;" +
             "  }" +
             "  vaadin-app-layout [slot='drawer'] {" +
-            "    background: rgba(240, 242, 245, 0.6) url('/images/silver_metal_card_bg.png') !important;" +
-            "    background-blend-mode: overlay !important;" +
+            "    background: url('/images/brushed_aluminum_card_bg.png') !important;" +
             "    background-size: cover !important;" +
-            "    backdrop-filter: blur(20px) !important;" +
-            "    -webkit-backdrop-filter: blur(20px) !important;" +
-            "    border-right: 1px solid rgba(255, 255, 255, 0.3) !important;" +
+            "    border-right: 2px solid #b8c0cc !important;" +
+            "    box-shadow: 2px 0 10px rgba(0,0,0,0.1) !important;" +
             "  }" +
             "  [theme~='dark'] vaadin-app-layout [slot='drawer'] {" +
-            "    background: rgba(22, 27, 34, 0.7) url('/images/tech_metal_bg.png') !important;" +
-            "    background-blend-mode: overlay !important;" +
-            "    background-size: cover !important;" +
-            "    border-right: 1px solid rgba(255, 255, 255, 0.05) !important;" +
+            "    background: linear-gradient(rgba(20, 24, 33, 0.5), rgba(20, 24, 33, 0.5)), url('/images/brushed_aluminum_card_bg.png') !important;" +
+            "    border-right: 2px solid #3d4655 !important;" +
+            "  }" +
+            "  vaadin-side-nav-item[active]::part(link) {" +
+            "    background: rgba(162, 255, 0, 0.15) !important;" +
+            "    border-left: 4px solid #a2ff00 !important;" +
+            "    color: #1f2328 !important;" +
+            "    font-weight: bold !important;" +
+            "  }" +
+            "  [theme~='dark'] vaadin-side-nav-item[active]::part(link) {" +
+            "    background: rgba(162, 255, 0, 0.1) !important;" +
+            "    color: #ffffff !important;" +
+            "  }" +
+            "  vaadin-side-nav-item[active] vaadin-icon {" +
+            "    background: #a2ff00 !important;" +
+            "    color: #000000 !important;" +
+            "    border-radius: 8px !important;" +
+            "    padding: 4px !important;" +
+            "  }" +
+            "  vaadin-side-nav-item vaadin-icon {" +
+            "    padding: 4px !important;" +
+            "    border-radius: 8px !important;" +
+            "    transition: all 0.2s ease;" +
             "  }" +
             "  .metallic-card {" +
-            "    background: rgba(255, 255, 255, 0.75) url('/images/silver_metal_card_bg.png') !important;" +
+            "    background: rgba(255, 255, 255, 0.85) url('/images/brushed_aluminum_card_bg.png') !important;" +
             "    background-blend-mode: overlay !important;" +
             "    background-size: cover !important;" +
-            "    border: 1px solid rgba(255, 255, 255, 0.45) !important;" +
-            "    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(0,0,0,0.06) !important;" +
-            "    text-shadow: 0 1px 0 rgba(255,255,255,0.6);" +
+            "    border: 2px solid #b8c0cc !important;" +
+            "    box-shadow: 0 8px 24px rgba(0,0,0,0.08), inset 0 1px 0 #ffffff !important;" +
             "    border-radius: 16px !important;" +
-            "    backdrop-filter: blur(12px) !important;" +
-            "    -webkit-backdrop-filter: blur(12px) !important;" +
             "    position: relative;" +
             "    overflow: hidden;" +
             "    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);" +
@@ -93,7 +122,7 @@ public class MainLayout extends AppLayout {
             "    content: '';" +
             "    position: absolute;" +
             "    top: 0; left: -150px; width: 45%; height: 100%;" +
-            "    background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.25) 50%, rgba(255,255,255,0) 100%);" +
+            "    background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0) 100%);" +
             "    transform: skewX(-25deg);" +
             "    transition: 0.75s;" +
             "  }" +
@@ -102,56 +131,53 @@ public class MainLayout extends AppLayout {
             "  }" +
             "  .metallic-card:hover {" +
             "    transform: translateY(-3px);" +
-            "    box-shadow: 0 12px 30px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.9) !important;" +
+            "    box-shadow: 0 12px 30px rgba(0,0,0,0.12), inset 0 1px 0 #ffffff !important;" +
             "  }" +
             "  [theme~='dark'] .metallic-card {" +
-            "    background: rgba(26, 29, 32, 0.78) url('/images/tech_metal_bg.png') !important;" +
+            "    background: rgba(30, 35, 45, 0.8) url('/images/brushed_aluminum_card_bg.png') !important;" +
             "    background-blend-mode: overlay !important;" +
             "    background-size: cover !important;" +
-            "    border: 1px solid rgba(255, 255, 255, 0.08) !important;" +
-            "    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.08), inset 0 -1px 0 rgba(0,0,0,0.2) !important;" +
-            "    text-shadow: 0 -1px 0 rgba(0,0,0,0.6);" +
+            "    border: 2px solid #3d4655 !important;" +
+            "    box-shadow: 0 8px 32px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06) !important;" +
             "  }" +
             "  .metal-text {" +
-            "    background: linear-gradient(to right, #24292e, #4a515a, #24292e);" +
+            "    background: linear-gradient(to right, #1f2328, #4a515a, #1f2328);" +
             "    -webkit-background-clip: text;" +
             "    -webkit-text-fill-color: transparent;" +
             "    font-weight: 800 !important;" +
-            "    text-shadow: 0 1px 1px rgba(255,255,255,0.4);" +
+            "    text-shadow: 0 1px 1px rgba(255,255,255,0.5);" +
             "  }" +
             "  [theme~='dark'] .metal-text {" +
-            "    background: linear-gradient(to right, #ffffff, #9ca3af, #ffffff);" +
+            "    background: linear-gradient(to right, #ffffff, #c9d1d9, #ffffff);" +
             "    -webkit-background-clip: text;" +
             "    -webkit-text-fill-color: transparent;" +
-            "    text-shadow: 0 0 8px rgba(255,255,255,0.15);" +
+            "    text-shadow: 0 0 8px rgba(255,255,255,0.1);" +
             "  }" +
             "  .metal-chip {" +
-            "    background: rgba(255,255,255,0.75) url('/images/silver_metal_card_bg.png') !important;" +
+            "    background: rgba(255,255,255,0.85) url('/images/brushed_aluminum_card_bg.png') !important;" +
             "    background-blend-mode: overlay !important;" +
             "    background-size: cover !important;" +
-            "    border: 1px solid rgba(255,255,255,0.55) !important;" +
-            "    box-shadow: 0 4px 10px rgba(0,0,0,0.05), inset 0 1px 0 #fff !important;" +
-            "    backdrop-filter: blur(10px) !important;" +
-            "    -webkit-backdrop-filter: blur(10px) !important;" +
+            "    border: 2px solid #b8c0cc !important;" +
+            "    box-shadow: 0 4px 10px rgba(0,0,0,0.05), inset 0 1px 0 #ffffff !important;" +
             "  }" +
             "  [theme~='dark'] .metal-chip {" +
-            "    background: rgba(30,35,40,0.82) url('/images/tech_metal_bg.png') !important;" +
+            "    background: rgba(30, 35, 45, 0.85) url('/images/brushed_aluminum_card_bg.png') !important;" +
             "    background-blend-mode: overlay !important;" +
             "    background-size: cover !important;" +
-            "    border: 1px solid rgba(255,255,255,0.09) !important;" +
-            "    box-shadow: 0 4px 10px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.05) !important;" +
+            "    border: 2px solid #3d4655 !important;" +
+            "    box-shadow: 0 4px 10px rgba(0,0,0,0.3) !important;" +
             "  }" +
             "  vaadin-grid {" +
-            "    background: rgba(255, 255, 255, 0.45) !important;" +
+            "    background: rgba(255, 255, 255, 0.75) !important;" +
             "    backdrop-filter: blur(10px) !important;" +
             "    -webkit-backdrop-filter: blur(10px) !important;" +
             "    border-radius: 14px !important;" +
-            "    border: 1px solid rgba(255, 255, 255, 0.25) !important;" +
-            "    box-shadow: 0 8px 24px rgba(0,0,0,0.06) !important;" +
+            "    border: 2px solid #b8c0cc !important;" +
+            "    box-shadow: 0 8px 24px rgba(0,0,0,0.05) !important;" +
             "  }" +
             "  [theme~='dark'] vaadin-grid {" +
-            "    background: rgba(26, 29, 32, 0.45) !important;" +
-            "    border: 1px solid rgba(255, 255, 255, 0.05) !important;" +
+            "    background: rgba(22, 26, 33, 0.85) !important;" +
+            "    border: 2px solid #3d4655 !important;" +
             "    box-shadow: 0 8px 24px rgba(0,0,0,0.25) !important;" +
             "  }" +
             "  .time-sidebar-cell {" +
@@ -171,93 +197,83 @@ public class MainLayout extends AppLayout {
             "    text-shadow: 0 -1px 0 rgba(0,0,0,0.5);" +
             "  }" +
             "  .calendar-cell-free {" +
-            "    background: linear-gradient(135deg, #f4fcf7 0%, #e8f5e9 100%) !important;" +
-            "    border: 2px solid #2ecc71 !important;" +
-            "    color: #1b5e20 !important;" +
-            "    border-radius: 10px !important;" +
-            "    box-shadow: inset 0 1px 0 #ffffff, 0 3px 6px rgba(0,0,0,0.1), inset 0 0 8px rgba(46, 204, 113, 0.15) !important;" +
-            "    transition: all 0.2s ease;" +
-            "    text-shadow: 0 1px 0 rgba(255,255,255,0.8);" +
+            "    background: linear-gradient(135deg, #f3f5f8 0%, #e2e6ea 100%) !important;" +
+            "    border: 2px solid #b8c0cc !important;" +
+            "    color: #2c3e50 !important;" +
+            "    border-radius: 12px !important;" +
+            "    box-shadow: inset 0 1px 0 #ffffff, 2px 2px 5px rgba(0,0,0,0.08), -2px -2px 5px #ffffff !important;" +
+            "    text-shadow: 0 1px 0 #ffffff;" +
+            "    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);" +
+            "    font-weight: 700 !important;" +
             "  }" +
             "  .calendar-cell-free:hover {" +
-            "    background: linear-gradient(135deg, #ffffff 0%, #f1fcf5 100%) !important;" +
-            "    box-shadow: inset 0 1px 0 #ffffff, 0 5px 12px rgba(46, 204, 113, 0.25), inset 0 0 12px rgba(46, 204, 113, 0.2) !important;" +
+            "    background: linear-gradient(135deg, #ffffff 0%, #edf1f4 100%) !important;" +
+            "    box-shadow: inset 0 1px 0 #ffffff, 4px 4px 10px rgba(0,0,0,0.12), -4px -4px 10px #ffffff !important;" +
             "    transform: translateY(-1px);" +
+            "    border-color: #a2ff00 !important;" +
             "  }" +
             "  [theme~='dark'] .calendar-cell-free {" +
-            "    background: rgba(20, 36, 28, 0.96) url('/images/tech_metal_bg.png') !important;" +
-            "    background-blend-mode: overlay !important;" +
-            "    background-size: cover !important;" +
-            "    border: 2px solid #2ecc71 !important;" +
-            "    color: #55efc4 !important;" +
-            "    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 3px 6px rgba(0,0,0,0.45), inset 0 0 10px rgba(46, 204, 113, 0.3) !important;" +
-            "    text-shadow: 0 0 6px rgba(46, 204, 113, 0.7);" +
+            "    background: linear-gradient(135deg, #2a303b 0%, #1e2229 100%) !important;" +
+            "    border: 2px solid #444f63 !important;" +
+            "    color: #c9d1d9 !important;" +
+            "    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 3px 3px 6px rgba(0, 0, 0, 0.4), -3px -3px 6px rgba(255, 255, 255, 0.02) !important;" +
+            "    text-shadow: 0 -1px 0 rgba(0,0,0,0.5);" +
             "  }" +
             "  [theme~='dark'] .calendar-cell-free:hover {" +
-            "    background: rgba(28, 48, 38, 0.98) url('/images/tech_metal_bg.png') !important;" +
-            "    border-color: #00ff87 !important;" +
-            "    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 6px 15px rgba(46, 204, 113, 0.5), inset 0 0 15px rgba(46, 204, 113, 0.4) !important;" +
+            "    background: linear-gradient(135deg, #353c4a 0%, #252a33 100%) !important;" +
+            "    border-color: #a2ff00 !important;" +
+            "    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 5px 5px 12px rgba(0, 0, 0, 0.5), -4px -4px 12px rgba(255, 255, 255, 0.04) !important;" +
             "    transform: translateY(-1px);" +
             "  }" +
             "  .calendar-cell-booked {" +
-            "    background: rgba(227, 242, 253, 0.95) url('/images/silver_metal_card_bg.png') !important;" +
-            "    background-blend-mode: overlay !important;" +
-            "    background-size: cover !important;" +
-            "    border: 2px solid #3b82f6 !important;" +
-            "    color: #0d47a1 !important;" +
-            "    border-radius: 10px !important;" +
-            "    box-shadow: inset 0 1px 0 #ffffff, 0 3px 6px rgba(0,0,0,0.15), inset 0 0 8px rgba(59, 130, 246, 0.15) !important;" +
+            "    background: linear-gradient(135deg, #1b211d 0%, #0d120e 100%) !important;" +
+            "    border: 3px solid #a2ff00 !important;" +
+            "    color: #a2ff00 !important;" +
+            "    border-radius: 12px !important;" +
+            "    box-shadow: 0 0 12px rgba(162, 255, 0, 0.4), inset 0 2px 5px rgba(0,0,0,0.5) !important;" +
+            "    text-shadow: 0 0 4px rgba(162, 255, 0, 0.6);" +
+            "    font-weight: bold !important;" +
             "    transition: all 0.2s ease;" +
-            "    text-shadow: 0 1px 0 rgba(255,255,255,0.8);" +
             "  }" +
             "  .calendar-cell-booked:hover {" +
-            "    background: rgba(240, 248, 255, 0.98) url('/images/silver_metal_card_bg.png') !important;" +
-            "    box-shadow: inset 0 1px 0 #ffffff, 0 6px 15px rgba(59, 130, 246, 0.3), inset 0 0 12px rgba(59, 130, 246, 0.25) !important;" +
-            "    transform: translateY(-2px);" +
+            "    box-shadow: 0 0 20px rgba(162, 255, 0, 0.6), inset 0 2px 5px rgba(0,0,0,0.5) !important;" +
+            "    transform: translateY(-1px);" +
             "  }" +
             "  [theme~='dark'] .calendar-cell-booked {" +
-            "    background: rgba(27, 58, 87, 0.97) url('/images/tech_metal_bg.png') !important;" +
-            "    background-blend-mode: overlay !important;" +
-            "    background-size: cover !important;" +
-            "    border: 2px solid #3b82f6 !important;" +
-            "    color: #8ab4f8 !important;" +
-            "    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 3px 6px rgba(0,0,0,0.45), inset 0 0 12px rgba(59, 130, 246, 0.3) !important;" +
-            "    text-shadow: 0 0 6px rgba(59, 130, 246, 0.7);" +
+            "    background: linear-gradient(135deg, #1b211d 0%, #0d120e 100%) !important;" +
+            "    border: 3px solid #a2ff00 !important;" +
+            "    color: #a2ff00 !important;" +
+            "    box-shadow: 0 0 12px rgba(162, 255, 0, 0.4), inset 0 2px 5px rgba(0,0,0,0.5) !important;" +
             "  }" +
             "  [theme~='dark'] .calendar-cell-booked:hover {" +
-            "    background: rgba(36, 75, 112, 0.98) url('/images/tech_metal_bg.png') !important;" +
-            "    border-color: #60a5fa !important;" +
-            "    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 6px 15px rgba(59, 130, 246, 0.5), inset 0 0 15px rgba(59, 130, 246, 0.4) !important;" +
-            "    transform: translateY(-2px);" +
+            "    border-color: #a2ff00 !important;" +
             "  }" +
             "  .week-grid-container {" +
-            "    background: rgba(255, 255, 255, 0.88) !important;" +
-            "    backdrop-filter: blur(15px) !important;" +
-            "    -webkit-backdrop-filter: blur(15px) !important;" +
-            "    border: 2px solid rgba(0, 0, 0, 0.12) !important;" +
+            "    background: rgba(240, 242, 245, 0.7) url('/images/bright_silver_metal_bg.png') !important;" +
+            "    background-blend-mode: overlay !important;" +
+            "    border: 2px solid #b8c0cc !important;" +
             "    border-radius: 16px !important;" +
-            "    padding: 16px !important;" +
-            "    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1) !important;" +
+            "    padding: 20px !important;" +
+            "    box-shadow: inset 0 2px 5px rgba(0,0,0,0.05), 0 4px 15px rgba(0,0,0,0.05) !important;" +
             "  }" +
             "  [theme~='dark'] .week-grid-container {" +
-            "    background: rgba(13, 17, 23, 0.95) !important;" +
-            "    border: 2px solid rgba(255, 255, 255, 0.08) !important;" +
-            "    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important;" +
+            "    background: rgba(22, 26, 33, 0.85) url('/images/bright_silver_metal_bg.png') !important;" +
+            "    border: 2px solid #3d4655 !important;" +
+            "    box-shadow: inset 0 2px 10px rgba(0,0,0,0.4), 0 4px 20px rgba(0,0,0,0.3) !important;" +
             "  }" +
             "  .calendar-header-cell {" +
-            "    background: rgba(245, 245, 245, 0.92) url('/images/silver_metal_card_bg.png') !important;" +
-            "    background-blend-mode: overlay !important;" +
-            "    border: 2px solid #b0b5bc !important;" +
+            "    background: linear-gradient(135deg, #eaeaea 0%, #d8d8d8 100%) !important;" +
+            "    border: 2px solid #b8c0cc !important;" +
             "    border-radius: 8px !important;" +
-            "    box-shadow: inset 0 1px 0 #ffffff, 0 2px 5px rgba(0,0,0,0.08) !important;" +
-            "    color: #1f2328 !important;" +
+            "    box-shadow: inset 0 1px 0 #ffffff, 0 2px 4px rgba(0,0,0,0.05) !important;" +
+            "    color: #2c3e50 !important;" +
             "    text-align: center !important;" +
             "    text-shadow: 0 1px 0 rgba(255,255,255,0.8);" +
+            "    font-weight: 700 !important;" +
             "  }" +
             "  [theme~='dark'] .calendar-header-cell {" +
-            "    background: rgba(30, 35, 43, 0.94) url('/images/tech_metal_bg.png') !important;" +
-            "    background-blend-mode: overlay !important;" +
-            "    border: 2px solid #4c566a !important;" +
+            "    background: linear-gradient(135deg, #2e3440 0%, #20242c 100%) !important;" +
+            "    border: 2px solid #3d4655 !important;" +
             "    color: #eaecef !important;" +
             "    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;" +
             "    text-shadow: 0 -1px 0 rgba(0,0,0,0.5);" +
@@ -277,11 +293,11 @@ public class MainLayout extends AppLayout {
             "    color: #adbac7 !important;" +
             "  }" +
             "  .arnie-logo {" +
-            "    background: linear-gradient(135deg, #007bff, #00c6ff);" +
-            "    color: white !important;" +
+            "    background: linear-gradient(135deg, #a2ff00, #7fff00) !important;" +
+            "    color: #000000 !important;" +
             "    padding: 10px !important;" +
             "    border-radius: 12px !important;" +
-            "    box-shadow: 0 4px 10px rgba(0, 198, 255, 0.4) !important;" +
+            "    box-shadow: 0 4px 10px rgba(162, 255, 0, 0.4) !important;" +
             "    display: flex;" +
             "    align-items: center;" +
             "    justify-content: center;" +
@@ -290,20 +306,21 @@ public class MainLayout extends AppLayout {
             "    font-size: 1.5rem !important;" +
             "    font-weight: 900 !important;" +
             "    letter-spacing: -0.5px !important;" +
-            "    background: linear-gradient(135deg, #1f2328, #4a515a);" +
-            "    -webkit-background-clip: text;" +
-            "    -webkit-text-fill-color: transparent;" +
+            "    color: #1f2328 !important;" +
+            "    text-shadow: 0 1px 0 #ffffff;" +
             "  }" +
             "  [theme~='dark'] .arnie-wordmark {" +
-            "    background: linear-gradient(135deg, #ffffff, #8ab4f8);" +
-            "    -webkit-background-clip: text;" +
-            "    -webkit-text-fill-color: transparent;" +
+            "    color: #ffffff !important;" +
+            "    text-shadow: 0 -1px 0 rgba(0,0,0,0.5);" +
             "  }" +
             "  .arnie-tagline {" +
             "    font-size: 0.7rem !important;" +
             "    font-weight: bold !important;" +
             "    letter-spacing: 2px !important;" +
-            "    color: #007bff !important;" +
+            "    color: #1b5e20 !important;" +
+            "  }" +
+            "  [theme~='dark'] .arnie-tagline {" +
+            "    color: #a2ff00 !important;" +
             "  }" +
             "`;" +
             "document.head.appendChild(style);"
