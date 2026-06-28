@@ -1,0 +1,374 @@
+{
+  "name": "google_calendar_subworkflow",
+  "id": "dTDeXr5LFA4PoULZ",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "action",
+              "type": "string"
+            },
+            {
+              "name": "date",
+              "type": "string"
+            },
+            {
+              "name": "time",
+              "type": "string"
+            },
+            {
+              "name": "name",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "e21019bd-a019-411a-b620-1a1a2b2b3c3c",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        100,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Robust gegenüber beiden Eingabeformaten:\n//  - strukturiert: { action, date, time, name }\n//  - Legacy: { query: '{\"action\":...}' }\nconst j = $input.first().json || {};\nlet d = j;\nif (j.action === undefined && j.query !== undefined) {\n  try {\n    d = typeof j.query === 'string' ? JSON.parse(j.query) : j.query;\n  } catch (e) {\n    d = {};\n  }\n}\nreturn [{\n  json: {\n    action: String(d.action || '').toLowerCase().trim(),\n    date: String(d.date || '').trim(),\n    time: String(d.time || '').trim(),\n    name: String(d.name || '').trim()\n  }\n}];"
+      },
+      "id": "parse-query-node-id",
+      "name": "Parse Query",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        300,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{ $json.action }}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "list",
+              "output": 0
+            },
+            {
+              "value2": "book",
+              "output": 1
+            }
+          ]
+        }
+      },
+      "id": "switch-node-id",
+      "name": "Switch Action",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        500,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "calendar": "02b99b9b3971286dd182286ed5209205efbeb165b79fd83e7a8b778554d8a6bf@group.calendar.google.com",
+        "operation": "getAll",
+        "additionalFields": {
+          "singleEvents": true,
+          "timeMin": "={{ $node[\"Parse Query\"].json.date + \"T00:00:00+02:00\" }}",
+          "timeMax": "={{ $node[\"Parse Query\"].json.date + \"T23:59:59+02:00\" }}"
+        }
+      },
+      "id": "gcal-list-node-id",
+      "name": "Get Calendar Events",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        740,
+        80
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "ZZQFA7NRFTgLSIyU",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const events = $input.all().filter(e => e.json && e.json.id);\nif (events.length === 0) {\n  return [{ json: { response: 'An diesem Tag sind noch keine Termine eingetragen. Alle Zeiten zwischen 09:00 und 17:00 Uhr sind frei.' } }];\n}\nconst busyTimes = events.map(e => {\n  const start = new Date(e.json.start.dateTime || e.json.start.date);\n  const end = new Date(e.json.end.dateTime || e.json.end.date);\n  const opt = { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' };\n  return `${start.toLocaleTimeString('de-DE', opt)} - ${end.toLocaleTimeString('de-DE', opt)}`;\n});\nreturn [{ json: { response: `Besetzt an diesem Tag: ${busyTimes.join(', ')}. Alle anderen Zeiten zwischen 09:00 und 17:00 Uhr sind frei.` } }];"
+      },
+      "id": "code-format-list-id",
+      "name": "Format Availability",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        960,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const q = $node[\"Parse Query\"].json;\nconst startDt = DateTime.fromISO(`${q.date}T${q.time}`, { zone: 'Europe/Berlin' });\nconst endDt = startDt.plus({ hours: 1 });\nreturn [{\n  json: {\n    start: startDt.toISO(),\n    end: endDt.toISO(),\n    summary: `Termin mit ${q.name || 'Kunde'}`\n  }\n}];"
+      },
+      "id": "code-prepare-booking-id",
+      "name": "Prepare Booking",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        740,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "calendar": "02b99b9b3971286dd182286ed5209205efbeb165b79fd83e7a8b778554d8a6bf@group.calendar.google.com",
+        "operation": "getAll",
+        "additionalFields": {
+          "singleEvents": true,
+          "timeMin": "={{ $node[\"Prepare Booking\"].json.start }}",
+          "timeMax": "={{ $node[\"Prepare Booking\"].json.end }}"
+        }
+      },
+      "id": "gcal-check-slot-id",
+      "name": "Check Slot",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        940,
+        340
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "ZZQFA7NRFTgLSIyU",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Zähle echte Termine, die sich mit dem gewünschten Slot überschneiden\nconst events = $input.all().filter(e => e.json && e.json.id);\nreturn [{ json: { conflict: events.length > 0, conflicts: events.length } }];"
+      },
+      "id": "code-eval-conflict-id",
+      "name": "Evaluate Conflict",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        1140,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "conflict-cond-1",
+              "leftValue": "={{ $json.conflict }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-conflict-id",
+      "name": "Slot belegt?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1340,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const q = $node[\"Parse Query\"].json;\nreturn [{ json: { response: `Die Uhrzeit ${q.time} Uhr am ${q.date} ist leider bereits belegt. Bitte wähle eine andere Zeit.` } }];"
+      },
+      "id": "code-format-conflict-id",
+      "name": "Format Conflict",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        1560,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "calendar": "02b99b9b3971286dd182286ed5209205efbeb165b79fd83e7a8b778554d8a6bf@group.calendar.google.com",
+        "start": "={{ $node[\"Prepare Booking\"].json.start }}",
+        "end": "={{ $node[\"Prepare Booking\"].json.end }}",
+        "additionalFields": {
+          "summary": "={{ $node[\"Prepare Booking\"].json.summary }}",
+          "timeZone": "Europe/Berlin"
+        }
+      },
+      "id": "gcal-create-node-id",
+      "name": "Create Calendar Event",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        1560,
+        440
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "ZZQFA7NRFTgLSIyU",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const q = $node[\"Parse Query\"].json;\nreturn [{ json: { response: `Termin am ${q.date} um ${q.time} Uhr für ${q.name || 'Kunde'} wurde erfolgreich im Kalender n8nTest1 eingetragen!` } }];"
+      },
+      "id": "code-format-success-id",
+      "name": "Format Success",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        1780,
+        440
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Parse Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Query": {
+      "main": [
+        [
+          {
+            "node": "Switch Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Action": {
+      "main": [
+        [
+          {
+            "node": "Get Calendar Events",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Booking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Calendar Events": {
+      "main": [
+        [
+          {
+            "node": "Format Availability",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Booking": {
+      "main": [
+        [
+          {
+            "node": "Check Slot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Slot": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Conflict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Conflict": {
+      "main": [
+        [
+          {
+            "node": "Slot belegt?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slot belegt?": {
+      "main": [
+        [
+          {
+            "node": "Format Conflict",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Calendar Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Calendar Event": {
+      "main": [
+        [
+          {
+            "node": "Format Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
