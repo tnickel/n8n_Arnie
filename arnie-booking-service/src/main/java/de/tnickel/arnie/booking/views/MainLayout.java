@@ -168,93 +168,139 @@ public class MainLayout extends AppLayout {
             "    box-shadow: 0 4px 10px rgba(0,0,0,0.3) !important;" +
             "  }" +
             "  vaadin-grid {" +
-            "    background: rgba(255, 255, 255, 0.75) !important;" +
+            "    background: rgba(30, 35, 43, 0.8) !important;" +
             "    backdrop-filter: blur(10px) !important;" +
             "    -webkit-backdrop-filter: blur(10px) !important;" +
             "    border-radius: 14px !important;" +
-            "    border: 2px solid #b8c0cc !important;" +
-            "    box-shadow: 0 8px 24px rgba(0,0,0,0.05) !important;" +
+            "    border: 2px solid #555e6c !important;" +
+            "    box-shadow: 0 8px 24px rgba(0,0,0,0.15) !important;" +
             "  }" +
             "  [theme~='dark'] vaadin-grid {" +
-            "    background: rgba(22, 26, 33, 0.85) !important;" +
+            "    background: rgba(22, 26, 33, 0.9) !important;" +
             "    border: 2px solid #3d4655 !important;" +
-            "    box-shadow: 0 8px 24px rgba(0,0,0,0.25) !important;" +
+            "    box-shadow: 0 8px 24px rgba(0,0,0,0.3) !important;" +
             "  }" +
             "  .time-sidebar-cell {" +
-            "    background: linear-gradient(135deg, #eaeaea 0%, #d5d5d5 100%) !important;" +
-            "    border: 2px solid #b0b5bc !important;" +
-            "    color: #1f2328 !important;" +
+            "    background: rgba(20, 24, 30, 0.95) url('/images/brushed_aluminum_card_bg.png') !important;" +
+            "    background-blend-mode: multiply !important;" +
+            "    background-size: cover !important;" +
+            "    border: 2.5px solid #555e6c !important;" +
+            "    color: #ffffff !important;" +
             "    font-weight: bold !important;" +
-            "    border-radius: 8px !important;" +
-            "    box-shadow: inset 0 1px 0 #ffffff, 0 3px 6px rgba(0,0,0,0.1) !important;" +
-            "    text-shadow: 0 1px 0 rgba(255,255,255,0.8);" +
-            "  }" +
-            "  [theme~='dark'] .time-sidebar-cell {" +
-            "    background: linear-gradient(135deg, #2e3440 0%, #1e222b 100%) !important;" +
-            "    border: 2px solid #4c566a !important;" +
-            "    color: #eaecef !important;" +
-            "    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 3px 6px rgba(0,0,0,0.3) !important;" +
-            "    text-shadow: 0 -1px 0 rgba(0,0,0,0.5);" +
+            "    border-radius: 10px !important;" +
+            "    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 3px 6px rgba(0,0,0,0.15) !important;" +
+            "    text-shadow: 0 -1px 0 rgba(0,0,0,0.5) !important;" +
+            "    font-size: 1.3rem !important;" +
             "  }" +
             "  .calendar-cell-free {" +
-            "    background: linear-gradient(135deg, #f3f5f8 0%, #e2e6ea 100%) !important;" +
-            "    border: 2px solid #b8c0cc !important;" +
-            "    color: #2c3e50 !important;" +
+            "    background: rgba(12, 35, 20, 0.94) url('/images/brushed_aluminum_card_bg.png') !important;" +
+            "    background-blend-mode: multiply !important;" +
+            "    background-size: cover !important;" +
+            "    border: 2.5px solid #2ecc71 !important;" +
+            "    color: #2ecc71 !important;" +
             "    border-radius: 12px !important;" +
-            "    box-shadow: inset 0 1px 0 #ffffff, 2px 2px 5px rgba(0,0,0,0.08), -2px -2px 5px #ffffff !important;" +
-            "    text-shadow: 0 1px 0 #ffffff;" +
+            "    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 2px 2px 5px rgba(0,0,0,0.1) !important;" +
+            "    text-shadow: 0 0 4px rgba(46, 204, 113, 0.6) !important;" +
             "    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);" +
-            "    font-weight: 700 !important;" +
+            "    font-weight: 800 !important;" +
+            "    font-size: 1.3rem !important;" +
             "  }" +
             "  .calendar-cell-free:hover {" +
-            "    background: linear-gradient(135deg, #ffffff 0%, #edf1f4 100%) !important;" +
-            "    box-shadow: inset 0 1px 0 #ffffff, 4px 4px 10px rgba(0,0,0,0.12), -4px -4px 10px #ffffff !important;" +
-            "    transform: translateY(-1px);" +
+            "    background: rgba(18, 48, 28, 0.96) url('/images/brushed_aluminum_card_bg.png') !important;" +
             "    border-color: #a2ff00 !important;" +
-            "  }" +
-            "  [theme~='dark'] .calendar-cell-free {" +
-            "    background: linear-gradient(135deg, #2a303b 0%, #1e2229 100%) !important;" +
-            "    border: 2px solid #444f63 !important;" +
-            "    color: #c9d1d9 !important;" +
-            "    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 3px 3px 6px rgba(0, 0, 0, 0.4), -3px -3px 6px rgba(255, 255, 255, 0.02) !important;" +
-            "    text-shadow: 0 -1px 0 rgba(0,0,0,0.5);" +
-            "  }" +
-            "  [theme~='dark'] .calendar-cell-free:hover {" +
-            "    background: linear-gradient(135deg, #353c4a 0%, #252a33 100%) !important;" +
-            "    border-color: #a2ff00 !important;" +
-            "    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 5px 5px 12px rgba(0, 0, 0, 0.5), -4px -4px 12px rgba(255, 255, 255, 0.04) !important;" +
-            "    transform: translateY(-1px);" +
+            "    color: #a2ff00 !important;" +
+            "    text-shadow: 0 0 6px rgba(162, 255, 0, 0.8) !important;" +
             "  }" +
             "  .calendar-cell-booked {" +
-            "    background: linear-gradient(135deg, #1b211d 0%, #0d120e 100%) !important;" +
-            "    border: 3px solid #a2ff00 !important;" +
-            "    color: #a2ff00 !important;" +
+            "    background: rgba(10, 24, 45, 0.95) url('/images/brushed_aluminum_card_bg.png') !important;" +
+            "    background-blend-mode: multiply !important;" +
+            "    background-size: cover !important;" +
+            "    border: 2.5px solid #3b82f6 !important;" +
+            "    color: #8ab4f8 !important;" +
             "    border-radius: 12px !important;" +
-            "    box-shadow: 0 0 12px rgba(162, 255, 0, 0.4), inset 0 2px 5px rgba(0,0,0,0.5) !important;" +
-            "    text-shadow: 0 0 4px rgba(162, 255, 0, 0.6);" +
-            "    font-weight: bold !important;" +
+            "    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 2px 2px 5px rgba(0,0,0,0.1) !important;" +
+            "    text-shadow: 0 0 4px rgba(59, 130, 246, 0.6) !important;" +
+            "    font-weight: 800 !important;" +
+            "    font-size: 1.3rem !important;" +
             "    transition: all 0.2s ease;" +
             "  }" +
+            "  .calendar-cell-booked span {" +
+            "    font-size: 1.3rem !important;" +
+            "    color: #ffffff !important;" +
+            "    text-shadow: 0 1px 1px rgba(0,0,0,0.5) !important;" +
+            "  }" +
             "  .calendar-cell-booked:hover {" +
-            "    box-shadow: 0 0 20px rgba(162, 255, 0, 0.6), inset 0 2px 5px rgba(0,0,0,0.5) !important;" +
-            "    transform: translateY(-1px);" +
+            "    box-shadow: 0 0 15px rgba(59, 130, 246, 0.4), inset 0 1px 0 rgba(255,255,255,0.05) !important;" +
             "  }" +
-            "  [theme~='dark'] .calendar-cell-booked {" +
-            "    background: linear-gradient(135deg, #1b211d 0%, #0d120e 100%) !important;" +
-            "    border: 3px solid #a2ff00 !important;" +
-            "    color: #a2ff00 !important;" +
-            "    box-shadow: 0 0 12px rgba(162, 255, 0, 0.4), inset 0 2px 5px rgba(0,0,0,0.5) !important;" +
+            "  .day-row-cell {" +
+            "    border: 2.5px solid #555e6c !important;" +
+            "    border-radius: 16px !important;" +
+            "    padding: 16px !important;" +
+            "    transition: all 0.2s ease;" +
+            "    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 4px 10px rgba(0,0,0,0.15) !important;" +
             "  }" +
-            "  [theme~='dark'] .calendar-cell-booked:hover {" +
+            "  .day-row-free {" +
+            "    background: rgba(12, 35, 20, 0.94) url('/images/brushed_aluminum_card_bg.png') !important;" +
+            "    background-blend-mode: multiply !important;" +
+            "    background-size: cover !important;" +
+            "    border-color: #2ecc71 !important;" +
+            "  }" +
+            "  .day-row-booked {" +
+            "    background: rgba(10, 24, 45, 0.95) url('/images/brushed_aluminum_card_bg.png') !important;" +
+            "    background-blend-mode: multiply !important;" +
+            "    background-size: cover !important;" +
+            "    border-color: #3b82f6 !important;" +
+            "  }" +
+            "  .month-day-cell {" +
+            "    background: rgba(30, 35, 43, 0.92) url('/images/brushed_aluminum_card_bg.png') !important;" +
+            "    background-blend-mode: multiply !important;" +
+            "    background-size: cover !important;" +
+            "    border: 2px solid #555e6c !important;" +
+            "    border-radius: 12px !important;" +
+            "    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 3px 3px 6px rgba(0,0,0,0.2) !important;" +
+            "    transition: all 0.2s ease;" +
+            "    color: #ffffff !important;" +
+            "  }" +
+            "  .month-day-cell:hover {" +
             "    border-color: #a2ff00 !important;" +
+            "    background: rgba(40, 48, 60, 0.95) url('/images/brushed_aluminum_card_bg.png') !important;" +
+            "    background-blend-mode: multiply !important;" +
+            "    background-size: cover !important;" +
+            "  }" +
+            "  .month-day-cell span {" +
+            "    font-size: 1.5rem !important;" +
+            "    color: #ffffff !important;" +
+            "    text-shadow: 0 1px 1px rgba(0,0,0,0.5) !important;" +
+            "  }" +
+            "  .month-day-booked {" +
+            "    background: rgba(10, 24, 45, 0.95) url('/images/brushed_aluminum_card_bg.png') !important;" +
+            "    background-blend-mode: multiply !important;" +
+            "    background-size: cover !important;" +
+            "    border-color: #3b82f6 !important;" +
+            "  }" +
+            "  .month-day-free {" +
+            "    background: rgba(12, 35, 20, 0.94) url('/images/brushed_aluminum_card_bg.png') !important;" +
+            "    background-blend-mode: multiply !important;" +
+            "    background-size: cover !important;" +
+            "    border-color: #2ecc71 !important;" +
+            "  }" +
+            "  .month-day-weekend {" +
+            "    background: rgba(20, 24, 30, 0.94) url('/images/brushed_aluminum_card_bg.png') !important;" +
+            "    background-blend-mode: multiply !important;" +
+            "    background-size: cover !important;" +
+            "    border-color: #444c56 !important;" +
+            "  }" +
+            "  .month-day-today {" +
+            "    border: 3px solid #00c6ff !important;" +
+            "    box-shadow: 0 0 12px rgba(0, 198, 255, 0.5) !important;" +
             "  }" +
             "  .week-grid-container {" +
-            "    background: rgba(240, 242, 245, 0.7) url('/images/bright_silver_metal_bg.png') !important;" +
-            "    background-blend-mode: overlay !important;" +
-            "    border: 2px solid #b8c0cc !important;" +
+            "    background: rgba(30, 35, 43, 0.6) url('/images/bright_silver_metal_bg.png') !important;" +
+            "    background-blend-mode: multiply !important;" +
+            "    border: 2px solid #555e6c !important;" +
             "    border-radius: 16px !important;" +
             "    padding: 20px !important;" +
-            "    box-shadow: inset 0 2px 5px rgba(0,0,0,0.05), 0 4px 15px rgba(0,0,0,0.05) !important;" +
+            "    box-shadow: inset 0 2px 10px rgba(0,0,0,0.2), 0 4px 15px rgba(0,0,0,0.1) !important;" +
             "  }" +
             "  [theme~='dark'] .week-grid-container {" +
             "    background: rgba(22, 26, 33, 0.85) url('/images/bright_silver_metal_bg.png') !important;" +
@@ -262,21 +308,17 @@ public class MainLayout extends AppLayout {
             "    box-shadow: inset 0 2px 10px rgba(0,0,0,0.4), 0 4px 20px rgba(0,0,0,0.3) !important;" +
             "  }" +
             "  .calendar-header-cell {" +
-            "    background: linear-gradient(135deg, #eaeaea 0%, #d8d8d8 100%) !important;" +
-            "    border: 2px solid #b8c0cc !important;" +
-            "    border-radius: 8px !important;" +
-            "    box-shadow: inset 0 1px 0 #ffffff, 0 2px 4px rgba(0,0,0,0.05) !important;" +
-            "    color: #2c3e50 !important;" +
+            "    background: rgba(20, 24, 30, 0.95) url('/images/brushed_aluminum_card_bg.png') !important;" +
+            "    background-blend-mode: multiply !important;" +
+            "    background-size: cover !important;" +
+            "    border: 2.5px solid #555e6c !important;" +
+            "    border-radius: 10px !important;" +
+            "    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 2px 5px rgba(0,0,0,0.15) !important;" +
+            "    color: #ffffff !important;" +
             "    text-align: center !important;" +
-            "    text-shadow: 0 1px 0 rgba(255,255,255,0.8);" +
-            "    font-weight: 700 !important;" +
-            "  }" +
-            "  [theme~='dark'] .calendar-header-cell {" +
-            "    background: linear-gradient(135deg, #2e3440 0%, #20242c 100%) !important;" +
-            "    border: 2px solid #3d4655 !important;" +
-            "    color: #eaecef !important;" +
-            "    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;" +
-            "    text-shadow: 0 -1px 0 rgba(0,0,0,0.5);" +
+            "    text-shadow: 0 -1px 0 rgba(0,0,0,0.5) !important;" +
+            "    font-weight: bold !important;" +
+            "    font-size: 1.3rem !important;" +
             "  }" +
             "  .metallic-button {" +
             "    background: linear-gradient(to bottom, #ffffff 0%, #eaeaea 50%, #dcdcdc 100%) !important;" +

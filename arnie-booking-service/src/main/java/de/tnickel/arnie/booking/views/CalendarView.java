@@ -327,13 +327,7 @@ public class CalendarView extends VerticalLayout {
             row.setWidthFull();
             row.setAlignItems(Alignment.CENTER);
             row.setSpacing(true);
-            row.addClassNames(
-                    LumoUtility.Padding.MEDIUM,
-                    LumoUtility.Border.ALL,
-                    LumoUtility.BorderColor.CONTRAST_10,
-                    LumoUtility.BorderRadius.MEDIUM,
-                    LumoUtility.BoxShadow.SMALL
-            );
+            row.addClassName("day-row-cell");
 
             Span timeSpan = new Span(slot.toString() + " Uhr");
             timeSpan.addClassNames(
@@ -352,8 +346,7 @@ public class CalendarView extends VerticalLayout {
 
             if (booking.isPresent()) {
                 Appointment app = booking.get();
-                row.getElement().getStyle().set("background-color", "var(--lumo-primary-color-10pct)");
-                row.addClassName(LumoUtility.BorderColor.PRIMARY);
+                row.addClassName("day-row-booked");
 
                 Span info = new Span("Kunde: " + app.getCustomerName() + " (Chat ID: " + app.getTelegramChatId() + ")");
                 info.addClassNames(LumoUtility.FontWeight.BOLD, LumoUtility.FontSize.LARGE);
@@ -372,8 +365,7 @@ public class CalendarView extends VerticalLayout {
                 rowContent.setAlignItems(Alignment.CENTER);
                 cellContent.add(rowContent);
             } else {
-                row.getElement().getStyle().set("background-color", "var(--lumo-success-color-10pct)");
-                row.addClassName(LumoUtility.BorderColor.SUCCESS);
+                row.addClassName("day-row-free");
 
                 Span free = new Span("Frei und verfügbar");
                 free.addClassNames(LumoUtility.TextColor.SUCCESS, LumoUtility.FontWeight.BOLD, LumoUtility.FontSize.XLARGE);
@@ -567,20 +559,13 @@ public class CalendarView extends VerticalLayout {
                     .toList();
 
             Div cell = new Div();
-            cell.addClassNames(
-                    LumoUtility.Padding.SMALL,
-                    LumoUtility.BorderRadius.MEDIUM,
-                    LumoUtility.Border.ALL,
-                    LumoUtility.BorderColor.CONTRAST_10,
-                    LumoUtility.Background.BASE
-            );
+            cell.addClassName("month-day-cell");
             cell.getElement().getStyle()
                     .set("min-height", "85px")
                     .set("cursor", "pointer");
 
             if (cellDate.equals(LocalDate.now())) {
-                cell.addClassName(LumoUtility.BorderColor.PRIMARY);
-                cell.getElement().getStyle().set("border-width", "2px");
+                cell.addClassName("month-day-today");
             }
 
             // Click navigates to DAY view
@@ -591,7 +576,7 @@ public class CalendarView extends VerticalLayout {
             });
 
             Span dayNum = new Span(String.valueOf(d));
-            dayNum.addClassNames(LumoUtility.FontWeight.BOLD, LumoUtility.FontSize.SMALL);
+            dayNum.addClassNames(LumoUtility.FontWeight.BOLD, LumoUtility.FontSize.LARGE);
             cell.add(dayNum);
 
             if (!dayBookings.isEmpty()) {
@@ -599,14 +584,16 @@ public class CalendarView extends VerticalLayout {
                 badgeWrapper.addClassNames(LumoUtility.Margin.Top.SMALL);
                 
                 Span badge = new Span(dayBookings.size() + (dayBookings.size() == 1 ? " Termin" : " Termine"));
-                badge.getElement().getThemeList().add("badge primary small");
+                badge.getElement().getThemeList().add("badge primary");
                 badgeWrapper.add(badge);
                 cell.add(badgeWrapper);
                 
-                cell.getElement().getStyle().set("background-color", "var(--lumo-primary-color-10pct)");
+                cell.addClassName("month-day-booked");
             } else {
                 if (cellDate.getDayOfWeek() != DayOfWeek.SATURDAY && cellDate.getDayOfWeek() != DayOfWeek.SUNDAY) {
-                    cell.getElement().getStyle().set("background-color", "var(--lumo-success-color-5pct)");
+                    cell.addClassName("month-day-free");
+                } else {
+                    cell.addClassName("month-day-weekend");
                 }
             }
 
