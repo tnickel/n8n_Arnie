@@ -164,28 +164,28 @@ public class MainLayout extends AppLayout {
             "    text-shadow: 0 -1px 0 rgba(0,0,0,0.5);" +
             "  }" +
             "  .calendar-cell-free {" +
-            "    background: rgba(255, 255, 255, 0.82) !important;" +
-            "    border: 1px solid rgba(46, 204, 113, 0.4) !important;" +
+            "    background: rgba(255, 255, 255, 0.92) !important;" +
+            "    border: 1px solid rgba(46, 204, 113, 0.45) !important;" +
             "    color: #27ae60 !important;" +
             "    border-radius: 10px !important;" +
             "    transition: all 0.2s ease;" +
             "  }" +
             "  .calendar-cell-free:hover {" +
-            "    background: rgba(255, 255, 255, 0.95) !important;" +
+            "    background: rgba(255, 255, 255, 0.98) !important;" +
             "    border-color: #2ecc71 !important;" +
             "  }" +
             "  [theme~='dark'] .calendar-cell-free {" +
-            "    background: rgba(25, 30, 36, 0.72) !important;" +
-            "    border: 1px dashed rgba(46, 204, 113, 0.4) !important;" +
+            "    background: rgba(25, 30, 36, 0.91) !important;" +
+            "    border: 1px dashed rgba(46, 204, 113, 0.45) !important;" +
             "    color: #2ecc71 !important;" +
             "  }" +
             "  [theme~='dark'] .calendar-cell-free:hover {" +
-            "    background: rgba(35, 42, 51, 0.85) !important;" +
+            "    background: rgba(35, 42, 51, 0.96) !important;" +
             "    border-style: solid !important;" +
             "    border-color: #2ecc71 !important;" +
             "  }" +
             "  .calendar-cell-booked {" +
-            "    background: rgba(255, 255, 255, 0.88) url('/images/silver_metal_card_bg.png') !important;" +
+            "    background: rgba(255, 255, 255, 0.95) url('/images/silver_metal_card_bg.png') !important;" +
             "    background-blend-mode: overlay !important;" +
             "    background-size: cover !important;" +
             "    border: 1px solid #8ab4f8 !important;" +
@@ -199,7 +199,7 @@ public class MainLayout extends AppLayout {
             "    box-shadow: 0 8px 18px rgba(23,78,166,0.2), inset 0 1px 0 rgba(255,255,255,0.9) !important;" +
             "  }" +
             "  [theme~='dark'] .calendar-cell-booked {" +
-            "    background: rgba(27, 58, 87, 0.9) url('/images/tech_metal_bg.png') !important;" +
+            "    background: rgba(27, 58, 87, 0.96) url('/images/tech_metal_bg.png') !important;" +
             "    background-blend-mode: overlay !important;" +
             "    background-size: cover !important;" +
             "    border: 1px solid #4a6fa5 !important;" +
@@ -210,17 +210,17 @@ public class MainLayout extends AppLayout {
             "    border-color: #8ab4f8 !important;" +
             "  }" +
             "  .week-grid-container {" +
-            "    background: rgba(255, 255, 255, 0.45) !important;" +
+            "    background: rgba(255, 255, 255, 0.75) !important;" +
             "    backdrop-filter: blur(15px) !important;" +
             "    -webkit-backdrop-filter: blur(15px) !important;" +
-            "    border: 1px solid rgba(255, 255, 255, 0.25) !important;" +
+            "    border: 1px solid rgba(255, 255, 255, 0.35) !important;" +
             "    border-radius: 16px !important;" +
             "    padding: 16px !important;" +
             "    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05) !important;" +
             "  }" +
             "  [theme~='dark'] .week-grid-container {" +
-            "    background: rgba(13, 17, 23, 0.72) !important;" +
-            "    border: 1px solid rgba(255, 255, 255, 0.06) !important;" +
+            "    background: rgba(13, 17, 23, 0.91) !important;" +
+            "    border: 1px solid rgba(255, 255, 255, 0.08) !important;" +
             "    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45) !important;" +
             "  }" +
             "  .calendar-header-cell {" +
